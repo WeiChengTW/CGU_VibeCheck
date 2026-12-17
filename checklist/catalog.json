@@ -1,0 +1,2030 @@
+{
+  "version": "1.4.0",
+  "updated_at": "2026-12-17",
+  "standards_referenced": [
+    {
+      "id": "OWASP-TOP10-2025",
+      "name": "OWASP Top 10:2025",
+      "version": "2025",
+      "scope": "Web 應用程式十大核心安全風險（A01–A10:2025）"
+    },
+    {
+      "id": "OWASP-ASVS-5.0",
+      "name": "OWASP Application Security Verification Standard (ASVS)",
+      "version": "5.0.0",
+      "scope": "Web 應用程式與 API 安全設計與驗證基準"
+    },
+    {
+      "id": "OWASP-WSTG-4.2",
+      "name": "OWASP Web Security Testing Guide (WSTG)",
+      "version": "4.2",
+      "scope": "Web 應用程式安全檢核方法論與實務"
+    },
+    {
+      "id": "OWASP-API-2023",
+      "name": "OWASP API Security Top 10",
+      "version": "2023",
+      "scope": "REST / GraphQL / WebSocket API 常見風險（API1–API10）"
+    },
+    {
+      "id": "OWASP-LLM-2025",
+      "name": "OWASP Top 10 for LLM Applications",
+      "version": "2025",
+      "scope": "大型語言模型與 AI Agent 應用十大風險（LLM01–LLM10）"
+    },
+    {
+      "id": "MODA-BASELINE",
+      "name": "數位發展部資通安全署《資通系統防護基準》",
+      "version": "現行基準",
+      "scope": "依資通系統防護等級（普/中/高）之存取控制、組態、鑑別與稽核要求"
+    },
+    {
+      "id": "MODA-VULN-SLA",
+      "name": "數位發展部資通安全署《各機關基於風險導向之弱點處置期限評估指引》",
+      "version": "現行指引",
+      "scope": "依風險嚴重度訂定之修補建議時限（Critical 3 天 / High 14 天 / Medium 60 天 / Low 下次更新）"
+    }
+  ],
+  "categories": [
+    {
+      "id": "01-recon-and-config",
+      "prefix": "SEC-CFG",
+      "name": "偵察、組態與傳輸安全",
+      "description": "TLS/HTTPS 傳輸加密、HTTP 安全標頭、伺服器與前端資訊揭露、組態分離與 OWASP A02:2025 安全設定缺陷檢核。",
+      "file": "categories/01-recon-and-config.md"
+    },
+    {
+      "id": "02-auth-and-session",
+      "prefix": "SEC-AUTH",
+      "name": "身分鑑別與工作階段管理",
+      "description": "身分驗證強度、密碼策略、Cookie 與前端儲存安全、Capability URL 憑證外洩風險與工作階段生命週期管理。",
+      "file": "categories/02-auth-and-session.md"
+    },
+    {
+      "id": "03-access-control-and-api",
+      "prefix": "SEC-ACC",
+      "name": "存取控制與 API 安全",
+      "description": "OWASP A01:2025 權限失效、IDOR/BOLA、SSRF、CORS、API 速率限制、批量賦值與 WebSocket 鑑權檢核。",
+      "file": "categories/03-access-control-and-api.md"
+    },
+    {
+      "id": "04-input-output-and-client",
+      "prefix": "SEC-INP",
+      "name": "輸入驗證、輸出編碼與前端防護",
+      "description": "XSS、CSRF、注入防護、OWASP A10:2025 例外與錯誤處理、檔案上傳驗證、前端機敏暴露與第三方資源完整性。",
+      "file": "categories/04-input-output-and-client.md"
+    },
+    {
+      "id": "05-supply-chain-and-infra",
+      "prefix": "SEC-SUP",
+      "name": "軟體供應鏈、基礎設施與稽核",
+      "description": "OWASP A03:2025 軟體供應鏈安全、相依套件治理、容器與沙盒隔離、A09:2025 安全稽核日誌與 MODA 防護基準對照。",
+      "file": "categories/05-supply-chain-and-infra.md"
+    },
+    {
+      "id": "06-ai-llm-security",
+      "prefix": "SEC-LLM",
+      "name": "AI 與 LLM 應用安全",
+      "description": "涵蓋 OWASP LLM Top 10:2025（LLM01–LLM10）之提示詞注入、輸出安全、過度代理權限、RAG 隔離與配額消耗檢核。",
+      "file": "categories/06-ai-llm-security.md"
+    },
+    {
+      "id": "07-functional-and-ux-bugs",
+      "prefix": "BUG-UX",
+      "name": "功能流程與使用者體驗異常",
+      "description": "瀏覽器 Console/Network 錯誤、狀態同步與重新整理恢復、AI 串流渲染、RWD 排版、表單防呆與無障礙可用性檢核。",
+      "file": "categories/07-functional-and-ux-bugs.md"
+    }
+  ],
+  "items": [
+    {
+      "id": "SEC-CFG-001",
+      "category": "01-recon-and-config",
+      "title": "TLS 協定版本與密碼套件安全性",
+      "description": "確認對外服務僅啟用 TLS 1.2 與 TLS 1.3，停用不安全的舊版協定（SSLv3、TLS 1.0/1.1）及弱加密演算法，避免傳輸層遭降級或竊聽。",
+      "standards": [
+        "OWASP Top 10:2025 A04",
+        "OWASP ASVS v5.0.0 V12",
+        "OWASP WSTG v4.2 WSTG-CRYP-01",
+        "MODA 資通系統防護基準-傳輸加密"
+      ],
+      "applies_to": [
+        "web",
+        "api",
+        "general"
+      ],
+      "mode": "passive",
+      "severity_default": "High",
+      "check_steps": [
+        "於瀏覽器實測完成後，使用單次非侵入式 TLS 握手查詢目標網域支援的協定版本與協商密碼套件。",
+        "檢視是否僅協商 TLS 1.2 或 TLS 1.3，並確認憑證鏈完整且在有效期限內。"
+      ],
+      "pass_criteria": "服務僅接受 TLS 1.2/1.3、優先採用具備前向保密（PFS）之密碼套件，且憑證鏈驗證通過無過期或自簽錯誤。",
+      "remediation": "於反向代理或網頁伺服器（如 Nginx、Cloudflare、Caddy）停用 TLS 1.0/1.1 及弱加密套件，僅開放 TLS 1.2 與 TLS 1.3 並啟用自動憑證續期。",
+      "added_date": "2026-12-17",
+      "source": "baseline-v1.0"
+    },
+    {
+      "id": "SEC-CFG-002",
+      "category": "01-recon-and-config",
+      "title": "HTTP 強制重導向 HTTPS 與 HSTS 設定",
+      "description": "確認純 HTTP（Port 80）連線自動永久重導向至 HTTPS，並配置 Strict-Transport-Security（HSTS）標頭防止首次連線遭降級。",
+      "standards": [
+        "OWASP Top 10:2025 A02",
+        "OWASP ASVS v5.0.0 V3",
+        "OWASP WSTG v4.2 WSTG-CONF-07",
+        "MODA 資通系統防護基準-通訊安全"
+      ],
+      "applies_to": [
+        "web",
+        "api"
+      ],
+      "mode": "passive",
+      "severity_default": "Medium",
+      "check_steps": [
+        "以單次 HTTP GET/HEAD 請求檢查根網域是否回傳 301 或 308 永久重導向至對應 HTTPS 位址。",
+        "檢查 HTTPS 回應標頭是否包含 Strict-Transport-Security 且 max-age 至少為 31536000 秒。"
+      ],
+      "pass_criteria": "HTTP 請求皆重導向至 HTTPS，且 HTTPS 回應含有效 HSTS 標頭（max-age>=31536000）。",
+      "remediation": "於前端閘道或反向代理強制 HTTP 301/308 轉址至 HTTPS，並新增 `Strict-Transport-Security: max-age=31536000; includeSubDomains` 標頭。",
+      "added_date": "2026-12-17",
+      "source": "baseline-v1.0"
+    },
+    {
+      "id": "SEC-CFG-003",
+      "category": "01-recon-and-config",
+      "title": "核心 HTTP 安全回應標頭完整性",
+      "description": "確認 Web 回應包含完整安全標頭，涵蓋 CSP、防嵌入框架、MIME 嗅探防護、Referrer 控管與瀏覽器權限限制。",
+      "standards": [
+        "OWASP Top 10:2025 A02",
+        "OWASP ASVS v5.0.0 V3",
+        "OWASP WSTG v4.2 WSTG-CONF-07"
+      ],
+      "applies_to": [
+        "web"
+      ],
+      "mode": "passive",
+      "severity_default": "Medium",
+      "check_steps": [
+        "透過瀏覽器 DevTools Network 或單次根頁面回應觀察主要 HTML 文件之 HTTP 回應標頭。",
+        "逐項核對 Content-Security-Policy、X-Frame-Options、X-Content-Type-Options、Referrer-Policy 與 Permissions-Policy 是否存在且設定安全。"
+      ],
+      "pass_criteria": "回應明確設定 `X-Content-Type-Options: nosniff`、嚴格 `Referrer-Policy`（如 `no-referrer` 或 `strict-origin-when-cross-origin`）、防嵌入設定與有效 CSP 政策。",
+      "remediation": "於閘道層或應用層統一注入安全標頭：設定嚴格 CSP（避免不必要 `unsafe-inline`）、`X-Content-Type-Options: nosniff`、`Referrer-Policy: no-referrer`（含敏感路徑時尤為重要）及 `Permissions-Policy`。",
+      "added_date": "2026-12-17",
+      "source": "baseline-v1.0"
+    },
+    {
+      "id": "SEC-CFG-004",
+      "category": "01-recon-and-config",
+      "title": "伺服器與技術堆疊版本資訊揭露",
+      "description": "檢核 HTTP 回應標頭與 HTML 內容是否暴露具體網頁伺服器、執行時期或前端框架版本號，避免提供精確指紋供攻擊者利用。",
+      "standards": [
+        "OWASP Top 10:2025 A02",
+        "OWASP WSTG v4.2 WSTG-INFO-02"
+      ],
+      "applies_to": [
+        "web",
+        "api",
+        "general"
+      ],
+      "mode": "passive",
+      "severity_default": "Low",
+      "check_steps": [
+        "檢視瀏覽器 DevTools 回應標頭中的 Server、X-Powered-By、X-AspNet-Version 等欄位。",
+        "檢視公開 HTML 原始碼中是否含框架版本 meta 標籤或開發註解。"
+      ],
+      "pass_criteria": "回應標頭與公開頁面不暴露精確軟體版本號與內部伺服器資訊。",
+      "remediation": "移除 `X-Powered-By` 等自訂識別標頭，於伺服器設定中關閉詳細版本標記（如 Nginx `server_tokens off`），並清除建置產物中的開發註解。",
+      "added_date": "2026-12-17",
+      "source": "baseline-v1.0"
+    },
+    {
+      "id": "SEC-CFG-005",
+      "category": "01-recon-and-config",
+      "title": "前端 Source Map 與偵錯資產公開暴露",
+      "description": "檢核生產環境之 JavaScript 與 CSS 資源是否附帶公開可讀取的 `.map` Source Map 檔案，導致原始碼結構、註解或內部介面定義外洩。",
+      "standards": [
+        "OWASP Top 10:2025 A02",
+        "OWASP ASVS v5.0.0 V13"
+      ],
+      "applies_to": [
+        "web"
+      ],
+      "mode": "passive",
+      "severity_default": "Medium",
+      "check_steps": [
+        "觀察瀏覽器 DevTools Sources 面板與 JS 檔案結尾是否包含 `sourceMappingURL` 參照。",
+        "確認對應 `.map` 資源於公網是否未經授權即可直接存取。"
+      ],
+      "pass_criteria": "生產環境公開資源未暴露 `.map` 檔案，或僅限內部錯誤追蹤系統存取而不對外開放。",
+      "remediation": "於建置設定關閉公開 Source Map 生成（例如 `sourcemap: false` 或 hidden source map），或於 CDN/網頁伺服器封鎖外部請求 `*.map`。",
+      "added_date": "2026-12-17",
+      "source": "baseline-v1.0"
+    },
+    {
+      "id": "SEC-CFG-006",
+      "category": "01-recon-and-config",
+      "title": "目錄瀏覽與預設歡迎或測試頁面關閉",
+      "description": "檢核網頁伺服器是否停用自動目錄列舉功能，且未於根路徑或靜態資源路徑殘留預設安裝頁或公開測試頁。",
+      "standards": [
+        "OWASP Top 10:2025 A02",
+        "OWASP WSTG v4.2 WSTG-CONF-04"
+      ],
+      "applies_to": [
+        "web",
+        "general"
+      ],
+      "mode": "passive",
+      "severity_default": "Medium",
+      "check_steps": [
+        "透過正常瀏覽觀察根目錄與主要靜態資源路徑之回應內容。",
+        "確認未呈現伺服器檔案清單（Index of /）或框架預設範例頁。"
+      ],
+      "pass_criteria": "目錄瀏覽已停用，無預設歡迎頁或未清理之測試頁對外顯示。",
+      "remediation": "於網頁伺服器明確關閉目錄索引（如 `autoindex off`），並於部署前移除所有測試用範例檔案與預設首頁。",
+      "added_date": "2026-12-17",
+      "source": "baseline-v1.0"
+    },
+    {
+      "id": "SEC-CFG-007",
+      "category": "01-recon-and-config",
+      "title": "不必要 HTTP 方法暴露檢核",
+      "description": "確認伺服器或 API 閘道停用不必要或高風險之 HTTP 方法（如 TRACE、TRACK），僅開放業務所需的動詞。",
+      "standards": [
+        "OWASP Top 10:2025 A02",
+        "OWASP WSTG v4.2 WSTG-CONF-06"
+      ],
+      "applies_to": [
+        "web",
+        "api"
+      ],
+      "mode": "passive",
+      "severity_default": "Low",
+      "check_steps": [
+        "檢視瀏覽器正常預檢（Preflight OPTIONS）或單次合法查詢之 Allow 與 Access-Control-Allow-Methods 標頭。",
+        "確認未宣告啟用 TRACE 等除錯性質 HTTP 方法。"
+      ],
+      "pass_criteria": "僅允許業務必需之 HTTP 方法，未暴露 TRACE 等不安全方法。",
+      "remediation": "於反向代理與應用程式路由層白名單限制允許的 HTTP 方法，並明確停用 TRACE/TRACK。",
+      "added_date": "2026-12-17",
+      "source": "baseline-v1.0"
+    },
+    {
+      "id": "SEC-CFG-008",
+      "category": "01-recon-and-config",
+      "title": "生產環境偵錯模式關閉與組態分離",
+      "description": "確認應用程式在對外環境以生產模式（Production Mode）運作，未開啟開發者除錯面板、熱重載端點或開發環境旗標。",
+      "standards": [
+        "OWASP Top 10:2025 A02",
+        "OWASP ASVS v5.0.0 V13",
+        "MODA 資通系統防護基準-組態管理"
+      ],
+      "applies_to": [
+        "web",
+        "api",
+        "general"
+      ],
+      "mode": "browser_safe",
+      "severity_default": "High",
+      "check_steps": [
+        "透過瀏覽器 DevTools 檢視前端執行態是否呈現開發模式警告、未壓縮偵錯訊息或開啟的 HMR WebSocket 連線。",
+        "檢查正常頁面與 API 錯誤是否洩漏開發環境組態細節。"
+      ],
+      "pass_criteria": "所有公開介面皆以正式生產組態執行，無開發模式訊息或除錯介面暴露。",
+      "remediation": "於部署管線強制設定 `NODE_ENV=production` 等生產旗標，並確保除錯工具與內部端點僅存在於開發環境。",
+      "added_date": "2026-12-17",
+      "source": "baseline-v1.0"
+    },
+    {
+      "id": "SEC-CFG-009",
+      "category": "01-recon-and-config",
+      "title": "TLS 憑證主體網域一致性與有效期檢核",
+      "description": "檢核伺服端 TLS 憑證之 CN/SAN 主體名稱是否與實際存取網域完全相符，且憑證剩餘效期充足以防止突發服務中斷。",
+      "standards": [
+        "OWASP ASVS v5.0.0 V12",
+        "MODA 資通系統防護基準-憑證管理"
+      ],
+      "applies_to": [
+        "web",
+        "api"
+      ],
+      "mode": "passive",
+      "severity_default": "Info",
+      "check_steps": [
+        "以單次 TLS 連線或瀏覽器憑證檢視器檢查憑證發行者（Issuer）、SAN 清單與到期日。",
+        "確認憑證由可信公開 CA 簽發且距離到期尚有合理緩衝時間。"
+      ],
+      "pass_criteria": "憑證主體涵蓋目標網域、由可信 CA 簽發且剩餘有效天數充足。",
+      "remediation": "導入自動化憑證管理（如 ACME）與到期前告警機制，避免憑證過期或主體不符。",
+      "added_date": "2026-12-17",
+      "source": "baseline-v1.0"
+    },
+    {
+      "id": "SEC-CFG-010",
+      "category": "01-recon-and-config",
+      "title": "跨端點安全標頭一致性、反代重複輸出與第三方分析腳本 CSP 衝突檢核",
+      "description": "比對 HTML 頁面、API JSON（`/api/*`）、串流端點（SSE/WebSocket）與錯誤頁面之 HTTP 回應標頭，確認未漏設 CSP、未因反向代理與應用層重複附加標頭，且 CDN 自動注入腳本未與頁面 CSP 衝突。",
+      "standards": [
+        "OWASP Top 10:2025 A02",
+        "OWASP ASVS v5.0.0 V3",
+        "OWASP WSTG v4.2 WSTG-CONF-07"
+      ],
+      "applies_to": [
+        "web",
+        "api"
+      ],
+      "mode": "passive",
+      "severity_default": "Medium",
+      "check_steps": [
+        "分別檢視主要 HTML、`/api/*` JSON、SSE 串流端點與 404 錯誤回應的 HTTP 標頭，確認核心安全標頭（CSP、X-Content-Type-Options、Referrer-Policy、Permissions-Policy）一致套用。",
+        "檢查標頭值是否出現重複附加（如 `nosniff, nosniff`），並檢視 Console 是否因 CDN 自動注入分析腳本（如 Web Analytics Beacon）與嚴格 CSP 衝突而持續報錯。"
+      ],
+      "pass_criteria": "全站端點（含 API 與錯誤頁）安全標頭設定一致且無重複值，CDN 或第三方腳本與 CSP 策略相容。",
+      "remediation": "於單一反向代理層統一管理安全標頭避免與應用程式重複疊加（如清除上游標頭後統一設定），為 API 端點補齊 `Content-Security-Policy: default-src 'none'`，並調整或停用與 CSP 衝突之 CDN 自動腳本注入。",
+      "added_date": "2026-12-17",
+      "source": "field-audit-platform-b"
+    },
+    {
+      "id": "SEC-AUTH-001",
+      "category": "02-auth-and-session",
+      "title": "Capability URL 與路徑／查詢字串憑證外洩風險",
+      "description": "檢核系統是否將個人存取權杖或能力識別碼直接置於 URL 路徑（如 `/u/<REDACTED>`）或查詢字串中，導致經由瀏覽器歷史紀錄、書籤分享、代理伺服器日誌或 Referer 標頭外洩。",
+      "standards": [
+        "OWASP Top 10:2025 A07",
+        "OWASP ASVS v5.0.0 V7",
+        "OWASP WSTG v4.2 WSTG-ATHN-02"
+      ],
+      "applies_to": [
+        "web",
+        "api",
+        "general"
+      ],
+      "mode": "browser_safe",
+      "severity_default": "High",
+      "check_steps": [
+        "檢視登入入口與操作期間的瀏覽器網址列結構，辨識是否含長期有效的隨機 Token 或使用者專屬代碼。",
+        "檢查頁面是否引用外部資源並搭配 Referrer-Policy，評估 URL Token 外洩風險。"
+      ],
+      "pass_criteria": "長期憑證與會話識別碼不出現於 URL 路徑或 Query String；若使用一次性邀請連結，應於首次存取後立即交換為 HttpOnly Session Cookie 並清除 URL 憑證。",
+      "remediation": "改採標準帳號驗證流程或一次性短效交換碼設計：驗證後即於後端簽發 `HttpOnly` Cookie 並重導向至乾淨路徑，同時設定 `Referrer-Policy: no-referrer`。",
+      "added_date": "2026-12-17",
+      "source": "baseline-v1.0"
+    },
+    {
+      "id": "SEC-AUTH-002",
+      "category": "02-auth-and-session",
+      "title": "共用固定密碼或無個人歸屬之閘道認證風險",
+      "description": "檢核系統是否僅以全體共用密碼或缺乏使用者身分識別的單一通行碼保護入口，導致無法追蹤責任歸屬、難以針對單一成員撤銷權限。",
+      "standards": [
+        "OWASP Top 10:2025 A07",
+        "OWASP ASVS v5.0.0 V6",
+        "MODA 資通系統防護基準-身分鑑別"
+      ],
+      "applies_to": [
+        "web",
+        "api"
+      ],
+      "mode": "browser_safe",
+      "severity_default": "High",
+      "check_steps": [
+        "觀察登入頁面是否僅提供單一密碼欄位而無獨立帳號識別欄位或 SSO/OAuth 整合。",
+        "檢視登入後介面是否具備明確個人身分顯示、權限區隔與密碼變更機制。"
+      ],
+      "pass_criteria": "每位使用者具備獨立可識別且可獨立撤銷之帳號憑證，非依賴靜態共用密碼。",
+      "remediation": "導入獨立使用者帳號或整合校園/組織單一登入（OIDC/SAML），並支援個別帳號啟用、停用與密碼重設機制。",
+      "added_date": "2026-12-17",
+      "source": "baseline-v1.0"
+    },
+    {
+      "id": "SEC-AUTH-003",
+      "category": "02-auth-and-session",
+      "title": "Session Cookie 安全屬性（HttpOnly / Secure / SameSite）",
+      "description": "確認認證與工作階段 Cookie 均設定 HttpOnly、Secure 與適當 SameSite 屬性，降低 XSS 竊取與 CSRF 風險。",
+      "standards": [
+        "OWASP Top 10:2025 A07",
+        "OWASP ASVS v5.0.0 V3",
+        "OWASP WSTG v4.2 WSTG-SESS-02"
+      ],
+      "applies_to": [
+        "web"
+      ],
+      "mode": "browser_safe",
+      "severity_default": "High",
+      "check_steps": [
+        "透過瀏覽器 DevTools Application/Network 面板檢視登入前後的 Set-Cookie 標頭屬性（遮罩實際值）。",
+        "於 DevTools Console 執行 `document.cookie` 檢查認證憑證是否暴露給前端腳本讀取。"
+      ],
+      "pass_criteria": "所有認證/Session Cookie 皆具備 `HttpOnly`、`Secure` 與 `SameSite=Lax`（或 `Strict`），且 `document.cookie` 無法讀取機敏憑證。",
+      "remediation": "於後端簽發 Cookie 時強制啟用 `HttpOnly; Secure; SameSite=Lax`（跨站需求時依風險評估）並設定合理過期時間。",
+      "added_date": "2026-12-17",
+      "source": "baseline-v1.0"
+    },
+    {
+      "id": "SEC-AUTH-004",
+      "category": "02-auth-and-session",
+      "title": "前端 Storage（localStorage / sessionStorage）機敏資料留存",
+      "description": "檢核瀏覽器 localStorage 與 sessionStorage 是否儲存明文密碼、長期 Access Token、API Secret 或個人隱私欄位。",
+      "standards": [
+        "OWASP Top 10:2025 A04",
+        "OWASP ASVS v5.0.0 V7",
+        "OWASP WSTG v4.2 WSTG-CLNT-12"
+      ],
+      "applies_to": [
+        "web",
+        "llm"
+      ],
+      "mode": "browser_safe",
+      "severity_default": "Medium",
+      "check_steps": [
+        "登入前後於瀏覽器 DevTools Application 面板檢視 `localStorage` 與 `sessionStorage` 的鍵值名稱與結構（切勿記錄真實憑證值）。",
+        "確認未保存密碼、未過期長效金鑰或未遮罩機敏個資。"
+      ],
+      "pass_criteria": "認證憑證不儲存於 `localStorage`/`sessionStorage`，僅儲存非機敏的介面偏好或短效安全狀態。",
+      "remediation": "將認證狀態遷移至後端簽發的 `HttpOnly` Cookie，並於登出時完整清除前端暫存狀態。",
+      "added_date": "2026-12-17",
+      "source": "baseline-v1.0"
+    },
+    {
+      "id": "SEC-AUTH-005",
+      "category": "02-auth-and-session",
+      "title": "登入表單安全屬性與密碼提交方式",
+      "description": "檢核密碼輸入欄位之 HTML 屬性設定是否正確（type=\"password\"、適當 autocomplete），且表單提交採用 HTTPS POST Body 而非 URL Query。",
+      "standards": [
+        "OWASP ASVS v5.0.0 V6",
+        "OWASP WSTG v4.2 WSTG-ATHN-01"
+      ],
+      "applies_to": [
+        "web"
+      ],
+      "mode": "browser_safe",
+      "severity_default": "Low",
+      "check_steps": [
+        "檢視登入頁面密碼欄位的 DOM 屬性（`type`、`name`、`autocomplete`）。",
+        "正常登入時於 Network 面板確認密碼係透過 HTTPS POST body 或安全加密通道傳送，未出現於 URL。"
+      ],
+      "pass_criteria": "密碼欄使用 `type=\"password\"` 與適當 `autocomplete`，提交方法為 HTTPS POST 且未出現在網址列。",
+      "remediation": "為密碼欄位補齊 `type=\"password\"` 與標準 `autocomplete=\"current-password\"`，並確保表單採用 `method=\"POST\"`。",
+      "added_date": "2026-12-17",
+      "source": "baseline-v1.0"
+    },
+    {
+      "id": "SEC-AUTH-006",
+      "category": "02-auth-and-session",
+      "title": "登出功能完整性與後端工作階段撤銷",
+      "description": "檢核系統是否提供明確的登出入口，且觸發登出後除前端狀態外，後端工作階段或 Refresh Token 亦立即失效。",
+      "standards": [
+        "OWASP Top 10:2025 A07",
+        "OWASP ASVS v5.0.0 V7",
+        "OWASP WSTG v4.2 WSTG-SESS-06"
+      ],
+      "applies_to": [
+        "web",
+        "api"
+      ],
+      "mode": "browser_safe",
+      "severity_default": "Medium",
+      "check_steps": [
+        "於登入後介面確認是否提供明確可見的登出按鈕或帳號選單。",
+        "執行正常登出後觀察 Cookie/Storage 是否清除，且重新整理頁面後是否退回登入閘道。"
+      ],
+      "pass_criteria": "介面提供清晰登出按鈕，執行後前後端登入狀態同步失效，重整頁面須重新驗證。",
+      "remediation": "實作明確的登出 API 端點以於伺服器端撤銷 Session/Token，並於前端清除暫存狀態後導向登入頁。",
+      "added_date": "2026-12-17",
+      "source": "baseline-v1.0"
+    },
+    {
+      "id": "SEC-AUTH-007",
+      "category": "02-auth-and-session",
+      "title": "密碼政策與高風險操作多因子驗證（MFA）",
+      "description": "檢核帳號設定與權限管理架構是否符合基本密碼強度規範，並對管理員或敏感變更提供多因子驗證保護。",
+      "standards": [
+        "OWASP Top 10:2025 A07",
+        "OWASP ASVS v5.0.0 V6",
+        "MODA 資通系統防護基準-鑑別機制"
+      ],
+      "applies_to": [
+        "web",
+        "general"
+      ],
+      "mode": "browser_safe",
+      "severity_default": "Medium",
+      "check_steps": [
+        "檢視系統登入、註冊或帳號設定說明中對密碼長度與常見弱密碼阻擋之政策。",
+        "確認管理介面或高風險系統是否提供 TOTP / WebAuthn / SSO MFA 選項。"
+      ],
+      "pass_criteria": "密碼政策符合 ASVS v5.0 最小長度與弱密碼檢查建議，且管理角色具備 MFA 防護。",
+      "remediation": "採用至少 12 字元以上密碼或整合組織 SSO MFA，並依 NIST/ASVS 建議驗證常見外洩弱密碼清單。",
+      "added_date": "2026-12-17",
+      "source": "baseline-v1.0"
+    },
+    {
+      "id": "SEC-AUTH-008",
+      "category": "02-auth-and-session",
+      "title": "認證端點帳號鎖定與防暴力嘗試機制",
+      "description": "確認登入、重設密碼與驗證碼驗證端點具備失敗次數限制、延遲冷卻或帳號鎖定機制（僅於授權白箱或獨立測試環境驗證）。",
+      "standards": [
+        "OWASP Top 10:2025 A07",
+        "OWASP ASVS v5.0.0 V6",
+        "OWASP WSTG v4.2 WSTG-ATHN-03"
+      ],
+      "applies_to": [
+        "web",
+        "api"
+      ],
+      "mode": "manual_authorized_only",
+      "severity_default": "High",
+      "check_steps": [
+        "於白箱程式碼審查或獨立授權測試環境確認登入端點之失敗計數器、IP/帳號速率限制及冷卻設定。",
+        "嚴禁於未授權或生產環境執行大量錯誤密碼試探。"
+      ],
+      "pass_criteria": "連續認證失敗達安全閾值後能有效觸發延遲、暫時鎖定或額外驗證機制並記錄稽核事件。",
+      "remediation": "針對帳號與來源 IP 實施雙維度失敗次數限制與指數退避（Exponential Backoff），並搭配安全稽核告警。",
+      "added_date": "2026-12-17",
+      "source": "baseline-v1.0"
+    },
+    {
+      "id": "SEC-AUTH-009",
+      "category": "02-auth-and-session",
+      "title": "Token 效期控管與 JWT 簽章驗證強度",
+      "description": "檢核 Access Token 與 Refresh Token 具備合理短效期與輪替機制，且後端嚴格驗證簽章演算法與標準宣告（iss、aud、exp）。",
+      "standards": [
+        "OWASP Top 10:2025 A07",
+        "OWASP ASVS v5.0.0 V7",
+        "OWASP API Security Top 10:2023 API2"
+      ],
+      "applies_to": [
+        "api",
+        "web"
+      ],
+      "mode": "manual_authorized_only",
+      "severity_default": "High",
+      "check_steps": [
+        "於白箱程式碼或授權環境檢視 Token 簽發與驗證函式庫設定。",
+        "確認明確指定允許之演算法清單（拒絕 none 或金鑰混淆），並驗證 exp/iss/aud 宣告。"
+      ],
+      "pass_criteria": "Access Token 效期簡短、Refresh Token 支援輪替與撤銷，且簽章驗證強制白名單演算法。",
+      "remediation": "縮短 Access Token 有效期限，啟用 Refresh Token Rotation，並於 JWT 驗證層強制限定唯一核准的簽章演算法。",
+      "added_date": "2026-12-17",
+      "source": "baseline-v1.0"
+    },
+    {
+      "id": "SEC-AUTH-010",
+      "category": "02-auth-and-session",
+      "title": "登入前入口頁面使用者 PII 暴露與未經驗證身分揭露檢核",
+      "description": "檢核個人化登入入口（如 `/u/<REDACTED>`）在尚未通過密碼或 MFA 驗證前，是否於頁面 DOM、標題或公開 API 回應中暴露使用者真實姓名、學號、信箱或所屬單位等個人資料。",
+      "standards": [
+        "OWASP Top 10:2025 A01",
+        "OWASP ASVS v5.0.0 V6",
+        "MODA 資通系統防護基準-資料保護"
+      ],
+      "applies_to": [
+        "web"
+      ],
+      "mode": "browser_safe",
+      "severity_default": "Medium",
+      "check_steps": [
+        "開啟個人化或連結式登入頁面但尚未輸入密碼前，檢視畫面文字、DOM 屬性、頁面標題與初始 API 回應是否顯示真實姓名、帳號識別或組織個資。",
+        "同步核對登入前頁面的 `Referrer-Policy` 是否設定為 `no-referrer`，避免連結資訊於外部資源載入時外洩。"
+      ],
+      "pass_criteria": "通過完整身分驗證前，入口頁面僅顯示通用登入提示與系統名稱，不揭露任何可識別特定自然人之個人資料。",
+      "remediation": "將使用者個人姓名與帳號資訊移至密碼／MFA 驗證成功後始由受保護 API 載入；未驗證登入頁一律保持通用文案並設定 `Referrer-Policy: no-referrer`。",
+      "added_date": "2026-12-17",
+      "source": "field-audit-platform-b"
+    },
+    {
+      "id": "SEC-AUTH-011",
+      "category": "02-auth-and-session",
+      "title": "雙軌免 SSO 旁路領取憑證防重複申請與 OAuth return_to 同源驗證",
+      "description": "檢核系統同時提供組織 SSO 與「推薦碼／圖形驗證碼免 SSO 旁路發鑰」時，是否防堵透過 Email 別名、大小寫或姓名／工號互換重複領取憑證，並於登入回跳參數（return_to）強制實施同源白名單與 Referrer 保護。",
+      "standards": [
+        "OWASP Top 10:2025 A01",
+        "OWASP Top 10:2025 A07",
+        "OWASP ASVS v5.0.0 V6",
+        "MODA 資通系統防護基準-身分鑑別"
+      ],
+      "applies_to": [
+        "web",
+        "api"
+      ],
+      "mode": "manual_authorized_only",
+      "severity_default": "High",
+      "check_steps": [
+        "於白箱程式碼與資料庫約束審查免 SSO 推薦碼或一次性驗證碼領取邏輯，確認具備唯一身分正規化檢查（例如 Email 正規化移除別名與大小寫統一、學號／工號唯一約束與使用次數原子性扣減）。",
+        "審查 OAuth/OIDC 登入導回參數（如 `login.php?return_to=...`）是否嚴格限制同源相對路徑或受信任網域白名單，並配置 `Referrer-Policy: no-referrer` 以防止 callback nonce 外洩。"
+      ],
+      "pass_criteria": "旁路領取機制具不可繞過之唯一身分正規化與配額原子鎖定，且 `return_to` 嚴格限制同源並具備適當 `Referrer-Policy`。",
+      "remediation": "在資料庫與驗證層對學號、工號及正規化 Email 建立唯一索引並以交易原子鎖定推薦碼額度；對 `return_to` 僅接受單斜線同源路徑白名單，並為所有認證端點補齊 `Referrer-Policy: no-referrer`。",
+      "added_date": "2026-12-17",
+      "source": "field-audit-platform-a"
+    },
+    {
+      "id": "SEC-AUTH-012",
+      "category": "02-auth-and-session",
+      "title": "密碼儲存雜湊演算法與加鹽強度",
+      "description": "AI 產生的自建登入常以 MD5、SHA1 或未加鹽 SHA256 儲存密碼，資料庫外洩後可被彩虹表或 GPU 快速還原；檢核密碼是否以專用慢速雜湊演算法儲存。",
+      "standards": [
+        "OWASP Top 10:2025 A04",
+        "OWASP ASVS v5.0.0 V6",
+        "OWASP Password Storage Cheat Sheet",
+        "MODA 資通系統防護基準-身分鑑別"
+      ],
+      "applies_to": [
+        "web",
+        "api"
+      ],
+      "mode": "manual_authorized_only",
+      "severity_default": "High",
+      "check_steps": [
+        "白箱搜尋密碼寫入與比對程式碼（`hashlib.md5`/`sha1`/`sha256`、`createHash`、明文比對 `==`），確認使用 argon2id、bcrypt 或 scrypt。",
+        "於本機或 staging 測試資料庫檢視 users 表密碼欄位格式（如 `$argon2id$`、`$2b$` 前綴），確認無明文或可逆加密。"
+      ],
+      "pass_criteria": "所有密碼以 argon2id／bcrypt／scrypt（含個別鹽值與合理成本參數）儲存，或完全交由成熟身分提供者（SSO、Supabase Auth 等）管理。",
+      "remediation": "改用 `argon2-cffi`／`bcrypt`／`passlib` 或 Node `argon2`／`bcrypt` 套件；舊雜湊於使用者下次登入時重新雜湊遷移；優先改用學校 SSO 或成熟 Auth 服務，避免自建。",
+      "added_date": "2026-12-17",
+      "source": "vibe-coding-prelaunch-2026-12"
+    },
+    {
+      "id": "SEC-ACC-001",
+      "category": "03-access-control-and-api",
+      "title": "預設拒絕（Default Deny）與垂直權限控管",
+      "description": "確認所有受保護路由與管理機能皆於伺服器端執行預設拒絕與角色權限驗證，而非僅於前端隱藏按鈕或選單。",
+      "standards": [
+        "OWASP Top 10:2025 A01",
+        "OWASP ASVS v5.0.0 V8",
+        "OWASP API Security Top 10:2023 API5",
+        "MODA 資通系統防護基準-存取控制"
+      ],
+      "applies_to": [
+        "web",
+        "api"
+      ],
+      "mode": "manual_authorized_only",
+      "severity_default": "Critical",
+      "check_steps": [
+        "於白箱路由與中介軟體審查或授權多角色測試環境中，核對每個管理與高權限 API 端點之授權檢查。",
+        "確認未登入或一般角色請求受限端點時皆一致回傳 401 或 403。"
+      ],
+      "pass_criteria": "所有非公開端點皆受統一授權中介軟體保護，採預設拒絕策略且伺服器端強制驗證角色權限。",
+      "remediation": "在 API 閘道或框架中介層實作預設拒絕政策（Default Deny），為每個端點明確宣告所需角色或權限範圍。",
+      "added_date": "2026-12-17",
+      "source": "baseline-v1.0"
+    },
+    {
+      "id": "SEC-ACC-002",
+      "category": "03-access-control-and-api",
+      "title": "物件層級授權檢核（IDOR / BOLA 防護）",
+      "description": "確認存取特定使用者資源（對話紀錄、專案、檔案、帳號資料）之端點於後端嚴格驗證資源所有權，防止平行越權存取。",
+      "standards": [
+        "OWASP Top 10:2025 A01",
+        "OWASP API Security Top 10:2023 API1",
+        "OWASP ASVS v5.0.0 V8"
+      ],
+      "applies_to": [
+        "api",
+        "web"
+      ],
+      "mode": "manual_authorized_only",
+      "severity_default": "High",
+      "check_steps": [
+        "於白箱程式碼審查或授權雙測試帳號環境，檢核資源查詢、修改與刪除邏輯是否綁定當前登入者身分。",
+        "確認不可僅憑序列式 ID 或未驗證之 UUID 即直接存取他人資源。"
+      ],
+      "pass_criteria": "每次資源操作均於資料查詢或授權層驗證主體所有權或明確共享授權。",
+      "remediation": "將所有物件查詢條件與當前 Session User ID 綁定，或透過統一物件授權服務檢查存取權，並輔以不可預測識別碼。",
+      "added_date": "2026-12-17",
+      "source": "baseline-v1.0"
+    },
+    {
+      "id": "SEC-ACC-003",
+      "category": "03-access-control-and-api",
+      "title": "CORS 跨來源資源共用設定安全性",
+      "description": "檢核 API 回應之 Access-Control-Allow-Origin 與 Allow-Credentials 標頭，避免過度寬鬆允許任意來源攜帶憑證存取。",
+      "standards": [
+        "OWASP Top 10:2025 A02",
+        "OWASP ASVS v5.0.0 V3",
+        "OWASP WSTG v4.2 WSTG-CLNT-07"
+      ],
+      "applies_to": [
+        "api",
+        "web"
+      ],
+      "mode": "passive",
+      "severity_default": "Medium",
+      "check_steps": [
+        "於瀏覽器 DevTools Network 檢視 API 請求與回應中的 `Access-Control-Allow-Origin` 與 `Access-Control-Allow-Credentials`。",
+        "確認非公開資料端點未設為無條件反射來源或萬用字元 `*` 搭配憑證。"
+      ],
+      "pass_criteria": "CORS 僅明確白名單允許受信任的前端網域，且不將動態反射 Origin 與 Allow-Credentials: true 混用。",
+      "remediation": "維護嚴格的允許來源網域白名單進行精確比對，避免使用正規表達式寬鬆匹配或直接回顯請求 Origin。",
+      "added_date": "2026-12-17",
+      "source": "baseline-v1.0"
+    },
+    {
+      "id": "SEC-ACC-004",
+      "category": "03-access-control-and-api",
+      "title": "API 速率限制（Rate Limiting）與資源配額控管",
+      "description": "檢核登入、搜尋、匯出與 AI 推論等高成本或敏感端點是否設置適當速率限制，防止自動化濫用與資源耗盡。",
+      "standards": [
+        "OWASP API Security Top 10:2023 API4",
+        "OWASP ASVS v5.0.0 V4"
+      ],
+      "applies_to": [
+        "api",
+        "llm"
+      ],
+      "mode": "manual_authorized_only",
+      "severity_default": "Medium",
+      "check_steps": [
+        "檢視反向代理、WAF 或應用程式中介層之速率限制規則與回應標頭（如 Retry-After、RateLimit-*）。",
+        "嚴禁在未授權環境進行高頻壓力測試或大量請求發送。"
+      ],
+      "pass_criteria": "關鍵端點皆配置合理請求速率與並行數上限，超限時正確回傳 HTTP 429。",
+      "remediation": "於 API Gateway 或應用程式層針對 IP、使用者帳號及端點類別導入分級速率限制與配額機制。",
+      "added_date": "2026-12-17",
+      "source": "baseline-v1.0"
+    },
+    {
+      "id": "SEC-ACC-005",
+      "category": "03-access-control-and-api",
+      "title": "伺服器端請求偽造（SSRF）與出站網路隔離",
+      "description": "檢核接受外部 URL 擷取、Webhook 回呼或文件抓取之功能是否限制通訊協定、封鎖內網 IP 與雲端中繼資料位址。",
+      "standards": [
+        "OWASP Top 10:2025 A01",
+        "OWASP API Security Top 10:2023 API7",
+        "OWASP ASVS v5.0.0 V1"
+      ],
+      "applies_to": [
+        "api",
+        "llm",
+        "sandbox"
+      ],
+      "mode": "manual_authorized_only",
+      "severity_default": "High",
+      "check_steps": [
+        "於白箱審查或授權測試環境盤點所有由伺服器發起外部連線且參數受使用者或模型影響的功能。",
+        "確認出站請求驗證 DNS 解析後 IP 非保留網段、限制 HTTP/HTTPS 協定並關閉非必要重導向。"
+      ],
+      "pass_criteria": "外部連線端點實施網域/IP 白名單與出站防火牆隔離，無法存取內部服務或雲端中繼資料端點。",
+      "remediation": "透過獨立出站 Proxy 統一控管外部連線，封鎖所有私人與連結本地 IP 區段，並驗證協定僅限 HTTPS。",
+      "added_date": "2026-12-17",
+      "source": "baseline-v1.0"
+    },
+    {
+      "id": "SEC-ACC-006",
+      "category": "03-access-control-and-api",
+      "title": "API 回應過度資料暴露（Excessive Data Exposure）",
+      "description": "觀察正常互動下 API 回傳的 JSON 資料結構，確認後端已依使用者權限與畫面需求過濾欄位，未夾帶內部屬性或雜湊值。",
+      "standards": [
+        "OWASP API Security Top 10:2023 API3",
+        "OWASP ASVS v5.0.0 V4"
+      ],
+      "applies_to": [
+        "api",
+        "web"
+      ],
+      "mode": "browser_safe",
+      "severity_default": "Medium",
+      "check_steps": [
+        "於正常操作流程中使用瀏覽器 DevTools Network 檢視主要 JSON API 回應欄位名稱。",
+        "確認回傳物件未包含密碼雜湊、內部審計註記、他人聯絡資訊或系統內部設定鍵。"
+      ],
+      "pass_criteria": "API 回應僅包含前端顯示與流程必需之最小欄位集合。",
+      "remediation": "於後端實作明確的序列化白名單（DTO / Response Schema），絕不直接將資料庫模型序列化回傳給用戶端。",
+      "added_date": "2026-12-17",
+      "source": "baseline-v1.0"
+    },
+    {
+      "id": "SEC-ACC-007",
+      "category": "03-access-control-and-api",
+      "title": "批量賦值（Mass Assignment）與屬性綁定白名單",
+      "description": "檢核新增或更新資源之 API 是否明確限制可寫入欄位，防止使用者傳入內部管理屬性（如角色、權限旗標或配額）而遭到覆寫。",
+      "standards": [
+        "OWASP API Security Top 10:2023 API3",
+        "OWASP ASVS v5.0.0 V4"
+      ],
+      "applies_to": [
+        "api"
+      ],
+      "mode": "manual_authorized_only",
+      "severity_default": "High",
+      "check_steps": [
+        "於白箱程式碼審查確認 API 接收 JSON/表單輸入時使用明確 DTO 或 Schema 驗證並忽略未宣告欄位。",
+        "確認不可直接將請求 payload 展開寫入資料庫更新物件。"
+      ],
+      "pass_criteria": "所有寫入端點皆透過嚴格欄位白名單過濾輸入屬性。",
+      "remediation": "使用 Pydantic、Zod 或明確 DTO 定義允許修改的欄位並啟用額外欄位拒絕/剝離模式。",
+      "added_date": "2026-12-17",
+      "source": "baseline-v1.0"
+    },
+    {
+      "id": "SEC-ACC-008",
+      "category": "03-access-control-and-api",
+      "title": "WebSocket / SSE 串流端點握手鑑權與來源驗證",
+      "description": "檢核即時雙向通訊（WebSocket）或事件串流（SSE）於連線建立階段是否驗證身分憑證與 Origin 標頭，防止跨站 WebSocket 劫持。",
+      "standards": [
+        "OWASP ASVS v5.0.0 V3",
+        "OWASP WSTG v4.2 WSTG-CLNT-10"
+      ],
+      "applies_to": [
+        "web",
+        "api",
+        "llm"
+      ],
+      "mode": "browser_safe",
+      "severity_default": "High",
+      "check_steps": [
+        "於瀏覽器 DevTools Network 面板篩選 WS 與 EventStream 請求，觀察握手階段攜帶的標頭與憑證方式。",
+        "確認憑證未直接長期暴露於 URL，且後端對未授權或跨來源握手予以拒絕（需配合白箱規則確認 Origin 檢查）。"
+      ],
+      "pass_criteria": "串流端點在握手階段嚴格驗證認證狀態與允許的 Origin 來源，並對每筆會話訊息驗證權限。",
+      "remediation": "於 WebSocket/SSE 握手處理常式強制驗證 `Origin` 白名單與有效 Session，並在訊息層再次檢查會話授權。",
+      "added_date": "2026-12-17",
+      "source": "baseline-v1.0"
+    },
+    {
+      "id": "SEC-ACC-009",
+      "category": "03-access-control-and-api",
+      "title": "AI Gateway 已停用／公告關閉模型與路由之伺服器端強制封鎖檢核",
+      "description": "確認 AI API Gateway 對外公告停用或限制的外部模型與端點（例如生圖、語音或高成本 model alias），於後端路由與代理層確實執行強制拒絕，且異常錯誤回應不洩漏上游 Master Key 或底層代理框架細節。",
+      "standards": [
+        "OWASP Top 10:2025 A01",
+        "OWASP Top 10:2025 A10",
+        "OWASP API Security Top 10:2023 API9"
+      ],
+      "applies_to": [
+        "api",
+        "llm"
+      ],
+      "mode": "manual_authorized_only",
+      "severity_default": "High",
+      "check_steps": [
+        "於白箱程式碼與 Gateway 設定（如 LiteLLM / OneAPI / Nginx 路由）核對所有已公告停用之端點（`/v1/images/*`、`/v1/audio/*`）與模型名稱／別名是否在 Gateway 層強制回傳 403/404，而非僅於前端或文件隱藏。",
+        "檢視上游模型請求失敗或超時時的錯誤處理管線，確認已剝除並遮罩上游 Authorization Header、Master Key 與內部框架堆疊訊息。"
+      ],
+      "pass_criteria": "所有停用模型與端點於後端 Gateway 明確拒絕（Fail-Closed），且任何上游錯誤皆經去敏處理絕不夾帶 Master Key 或代理內部資訊。",
+      "remediation": "於 API Gateway 與虛擬金鑰層設定明確允許模型白名單並於反向代理封鎖停用路徑；實作全域上游錯誤正規化中介層，統一剝除上游標頭與框架細節。",
+      "added_date": "2026-12-17",
+      "source": "field-audit-platform-a"
+    },
+    {
+      "id": "SEC-ACC-010",
+      "category": "03-access-control-and-api",
+      "title": "Webhook 與第三方回呼端點簽章驗證",
+      "description": "金流、LINE Bot、GitHub、Telegram 等 Webhook 端點必須公開於網路；若未驗證平台簽章，攻擊者可偽造事件（如假付款成功、假訊息觸發指令）。",
+      "standards": [
+        "OWASP Top 10:2025 A01/A08",
+        "OWASP API Security Top 10 2023 API2",
+        "MODA 資通系統防護基準-存取控制"
+      ],
+      "applies_to": [
+        "api"
+      ],
+      "mode": "manual_authorized_only",
+      "severity_default": "High",
+      "check_steps": [
+        "白箱確認每個 Webhook 路由皆以平台密鑰驗證簽章標頭（如 `X-Line-Signature`、`Stripe-Signature`、`X-Hub-Signature-256`），並使用常數時間比較。",
+        "於 staging 送出缺少或錯誤簽章的請求，確認回應 `400`/`401` 且未執行任何業務邏輯；確認具時間戳記者有重放防護。"
+      ],
+      "pass_criteria": "未帶有效簽章的 Webhook 請求一律被拒絕且不產生副作用，簽章密鑰僅存放於伺服器端 Secret。",
+      "remediation": "使用官方 SDK 驗證函式（如 `line-bot-sdk` 的 `WebhookHandler`、`stripe.webhooks.constructEvent`），以 `hmac.compare_digest` 比對，並拒絕過期時間戳記事件。",
+      "added_date": "2026-12-17",
+      "source": "vibe-coding-prelaunch-2026-12"
+    },
+    {
+      "id": "SEC-INP-001",
+      "category": "04-input-output-and-client",
+      "title": "跨站腳本攻擊（XSS）輸出編碼與安全 DOM 渲染",
+      "description": "確認所有使用者輸入與動態內容渲染至前端頁面時，皆依上下文實施安全編碼或 HTML 淨化，避免未轉義寫入 DOM。",
+      "standards": [
+        "OWASP Top 10:2025 A05",
+        "OWASP ASVS v5.0.0 V1",
+        "OWASP WSTG v4.2 WSTG-INPV-01"
+      ],
+      "applies_to": [
+        "web"
+      ],
+      "mode": "browser_safe",
+      "severity_default": "High",
+      "check_steps": [
+        "透過正常操作輸入包含角括號與引號之無害純文字範例，觀察畫面是否以純文字安全呈現而非被解析為標籤。",
+        "搭配安全標頭與白箱檢查確認避免使用未淨化的 `innerHTML` 或危險 HTML 渲染函式。"
+      ],
+      "pass_criteria": "使用者輸入與外部文字在輸出前均正確轉義或經嚴格白名單淨化，且配合 CSP 降低執行風險。",
+      "remediation": "全面採用框架預設安全綁定，若需呈現富文本或 Markdown 須經 DOMPurify 等白名單淨化器處理，並啟用強健 CSP。",
+      "added_date": "2026-12-17",
+      "source": "baseline-v1.0"
+    },
+    {
+      "id": "SEC-INP-002",
+      "category": "04-input-output-and-client",
+      "title": "跨站請求偽造（CSRF）防護機制檢核",
+      "description": "檢核執行狀態變更操作（如送出表單、變更設定、刪除紀錄）之請求是否受到 CSRF Token、自訂請求標頭或嚴格 SameSite Cookie 保護。",
+      "standards": [
+        "OWASP Top 10:2025 A01",
+        "OWASP ASVS v5.0.0 V3",
+        "OWASP WSTG v4.2 WSTG-SESS-05"
+      ],
+      "applies_to": [
+        "web",
+        "api"
+      ],
+      "mode": "browser_safe",
+      "severity_default": "Medium",
+      "check_steps": [
+        "觀察瀏覽器執行狀態變更操作時之請求標頭與表單欄位，檢視是否攜帶隨機 CSRF Token 或受自訂 Authorization/Header 保護。",
+        "核對 Cookie `SameSite` 屬性與敏感操作是否避開以 GET 方法執行狀態變更。"
+      ],
+      "pass_criteria": "所有狀態變更端點不使用 GET 方法，並具備有效 CSRF 防護（Anti-CSRF Token 或純 Bearer Header + 嚴格 CORS）。",
+      "remediation": "為 Cookie 認證之狀態變更請求加入不可預測的 Anti-CSRF Token 驗證，並將認證 Cookie 設為 `SameSite=Lax` 或 `Strict`。",
+      "added_date": "2026-12-17",
+      "source": "baseline-v1.0"
+    },
+    {
+      "id": "SEC-INP-003",
+      "category": "04-input-output-and-client",
+      "title": "注入防護（SQLi / NoSQLi / 命令注入）參數化檢核",
+      "description": "檢核後端資料庫查詢、模板引擎與系統指令執行介面是否全面採用參數化查詢與型別驗證，禁止字串拼接組合執行指令。",
+      "standards": [
+        "OWASP Top 10:2025 A05",
+        "OWASP ASVS v5.0.0 V1",
+        "OWASP WSTG v4.2 WSTG-INPV-05"
+      ],
+      "applies_to": [
+        "api",
+        "general"
+      ],
+      "mode": "manual_authorized_only",
+      "severity_default": "Critical",
+      "check_steps": [
+        "於白箱程式碼審查檢核資料庫存取層（ORM / Prepared Statements）與作業系統命令呼叫（避免啟用 shell=True 拼接輸入）。",
+        "於獨立授權測試環境執行無害異常字元邊界測試，確認無語法錯誤或非預期執行。"
+      ],
+      "pass_criteria": "所有查詢均採用參數化綁定，無動態字串拼接查詢或直接傳入 Shell 解析之外部輸入。",
+      "remediation": "全面改用 Prepared Statements / ORM 參數綁定，並以白名單驗證排序欄位或系統參數，禁用直接 Shell 命令拼接。",
+      "added_date": "2026-12-17",
+      "source": "baseline-v1.0"
+    },
+    {
+      "id": "SEC-INP-004",
+      "category": "04-input-output-and-client",
+      "title": "錯誤處理與例外狀況安全揭露（OWASP A10:2025）",
+      "description": "檢核系統於發生例外狀況、輸入格式錯誤或資源不存在時，是否呈現對使用者友善且不洩漏內部堆疊、路徑或資料庫訊息之統一回應，並採 Fail-Closed 設計。",
+      "standards": [
+        "OWASP Top 10:2025 A10",
+        "OWASP ASVS v5.0.0 V16",
+        "OWASP WSTG v4.2 WSTG-ERRH-01"
+      ],
+      "applies_to": [
+        "web",
+        "api",
+        "general"
+      ],
+      "mode": "browser_safe",
+      "severity_default": "Medium",
+      "check_steps": [
+        "於正常操作或無害格式輸入（如空白送出）下觀察錯誤訊息與 HTTP 回應內容。",
+        "確認錯誤回應不包含程式堆疊追蹤（Stack Trace）、伺服器本機檔案路徑、SQL 錯誤字眼或內部模組名稱。"
+      ],
+      "pass_criteria": "錯誤畫面與 API 回應皆回傳統一安全訊息與追蹤編號，內部細節僅寫入受保護的後端日誌，且系統異常時預設拒絕存取。",
+      "remediation": "設定全域例外處理器捕捉未預期錯誤，對外僅回傳標準錯誤碼與通用訊息，並確保權限檢查失敗時一律 Fail-Closed。",
+      "added_date": "2026-12-17",
+      "source": "baseline-v1.0"
+    },
+    {
+      "id": "SEC-INP-005",
+      "category": "04-input-output-and-client",
+      "title": "檔案上傳類型、大小與隔離儲存驗證",
+      "description": "檢核檔案上傳功能是否於伺服器端驗證副檔名白名單、檔案內容標頭（Magic Bytes）、大小上限並隔離存放於不可直接執行之儲存區。",
+      "standards": [
+        "OWASP Top 10:2025 A06",
+        "OWASP ASVS v5.0.0 V5",
+        "OWASP WSTG v4.2 WSTG-BUSL-08"
+      ],
+      "applies_to": [
+        "web",
+        "api"
+      ],
+      "mode": "manual_authorized_only",
+      "severity_default": "High",
+      "check_steps": [
+        "於白箱程式碼審查或授權測試環境檢核上傳驗證邏輯、檔名隨機重新命名與儲存路徑配置。",
+        "確認下載端點具備 `Content-Disposition: attachment` 與 `X-Content-Type-Options: nosniff`。"
+      ],
+      "pass_criteria": "僅允許白名單檔案格式、強制檔案大小限制、重新命名並存放於非網站執行目錄或獨立物件儲存。",
+      "remediation": "於後端實作嚴格副檔名與內容特徵雙重檢查、以隨機 UUID 重新命名檔案，並透過獨立網域或附件標頭提供下載。",
+      "added_date": "2026-12-17",
+      "source": "baseline-v1.0"
+    },
+    {
+      "id": "SEC-INP-006",
+      "category": "04-input-output-and-client",
+      "title": "前端原始碼與設定檔機敏資訊暴露檢核",
+      "description": "檢核瀏覽器端可讀取的 HTML、JavaScript Bundle 與公開 JSON 中是否硬編碼內部 API 密鑰、測試帳號密碼或內部基礎設施位址。",
+      "standards": [
+        "OWASP Top 10:2025 A04",
+        "OWASP ASVS v5.0.0 V13",
+        "OWASP WSTG v4.2 WSTG-INFO-05"
+      ],
+      "applies_to": [
+        "web"
+      ],
+      "mode": "browser_safe",
+      "severity_default": "High",
+      "check_steps": [
+        "透過瀏覽器 DevTools 檢視頁面內嵌設定變數（如 `__NEXT_DATA__`、公開 config JSON）與主要 JS 資源中的端點宣告。",
+        "確認不含非公開密鑰、測試憑證或內部管理位址。"
+      ],
+      "pass_criteria": "所有前端公開資源僅包含預期對外開放的公開參數，無任何密鑰或內部基礎設施敏感資訊。",
+      "remediation": "將所有第三方 API 呼叫與機敏金鑰移至後端伺服器端代理，並於建置階段導入機敏字串掃描檢查。",
+      "added_date": "2026-12-17",
+      "source": "baseline-v1.0"
+    },
+    {
+      "id": "SEC-INP-007",
+      "category": "04-input-output-and-client",
+      "title": "第三方外部腳本完整性（SRI）與載入安全",
+      "description": "檢核網站引用的外部 CDN JavaScript 與 CSS 是否強制透過 HTTPS 載入並配置 Subresource Integrity（SRI）雜湊驗證或嚴格 CSP 來源。",
+      "standards": [
+        "OWASP Top 10:2025 A08",
+        "OWASP ASVS v5.0.0 V3"
+      ],
+      "applies_to": [
+        "web"
+      ],
+      "mode": "browser_safe",
+      "severity_default": "Medium",
+      "check_steps": [
+        "於 DevTools Elements 與 Network 面板盤點所有外連 `<script>` 與 `<link rel=\"stylesheet\">`。",
+        "檢查是否皆為 HTTPS 且附帶 `integrity` 與 `crossorigin` 屬性，或已自我託管（Self-hosted）。"
+      ],
+      "pass_criteria": "外部靜態資源皆以 HTTPS 載入並具備有效 SRI 雜湊，或改由同源伺服器託管且受 CSP 保護。",
+      "remediation": "將重要第三方前端程式庫改為專案內部打包託管，或為外部 CDN 標籤補齊 `integrity=\"sha384-...\"` 與 `crossorigin=\"anonymous\"`。",
+      "added_date": "2026-12-17",
+      "source": "baseline-v1.0"
+    },
+    {
+      "id": "SEC-INP-008",
+      "category": "04-input-output-and-client",
+      "title": "開放重導向（Open Redirect）目標驗證",
+      "description": "檢核登入導回或外部跳轉參數（如 next、redirect、returnUrl）是否限制為站內相對路徑或受信任網域白名單。",
+      "standards": [
+        "OWASP Top 10:2025 A01",
+        "OWASP ASVS v5.0.0 V1",
+        "OWASP WSTG v4.2 WSTG-CLNT-04"
+      ],
+      "applies_to": [
+        "web"
+      ],
+      "mode": "manual_authorized_only",
+      "severity_default": "Medium",
+      "check_steps": [
+        "於白箱審查或授權測試環境檢視處理登入後重導向或外部連結跳轉的路由邏輯。",
+        "確認僅允許以單斜線開頭之站內相對路徑（排除 `//`）或嚴格比對允許網域清單。"
+      ],
+      "pass_criteria": "重導向邏輯不接受任意外部網域 URL，僅允許白名單網域或安全的站內相對路徑。",
+      "remediation": "改以固定路由識別碼對照跳轉目標，或嚴格解析並驗證目標 URL 的 scheme 與 host 屬於允許清單。",
+      "added_date": "2026-12-17",
+      "source": "baseline-v1.0"
+    },
+    {
+      "id": "SEC-INP-009",
+      "category": "04-input-output-and-client",
+      "title": "點擊劫持（Clickjacking）與嵌入式框架防護",
+      "description": "檢核包含操作按鈕或敏感設定的頁面是否透過 X-Frame-Options 或 CSP frame-ancestors 指令防止遭惡意網站以 iframe 嵌入。",
+      "standards": [
+        "OWASP ASVS v5.0.0 V3",
+        "OWASP WSTG v4.2 WSTG-CLNT-09"
+      ],
+      "applies_to": [
+        "web"
+      ],
+      "mode": "passive",
+      "severity_default": "Low",
+      "check_steps": [
+        "檢查頁面回應標頭是否包含 `X-Frame-Options: DENY`（或 `SAMEORIGIN`）。",
+        "同步核對 CSP 中是否設定 `frame-ancestors 'none'` 或 `'self'`。"
+      ],
+      "pass_criteria": "所有關鍵頁面均具備有效防嵌入標頭（`frame-ancestors` 與 `X-Frame-Options` 一致保護）。",
+      "remediation": "於伺服器層統一設定 `Content-Security-Policy: frame-ancestors 'none'`（或僅限受信任同源）並搭配 `X-Frame-Options: DENY`。",
+      "added_date": "2026-12-17",
+      "source": "baseline-v1.0"
+    },
+    {
+      "id": "SEC-INP-010",
+      "category": "04-input-output-and-client",
+      "title": "動態抓取第三方內容注入 srcdoc Iframe 沙盒隔離與失敗降級安全檢核",
+      "description": "檢核頁面透過前端腳本動態抓取外部內容（如 GitHub Pages、靜態公告或外部表單）注入 `<iframe srcdoc>` 時，是否嚴格啟用最小 `sandbox` 權限、父頁 CSP 防護、精確 `postMessage` targetOrigin 驗證，且請求失敗時不得降級為無沙盒之直接 iframe。",
+      "standards": [
+        "OWASP Top 10:2025 A05",
+        "OWASP Top 10:2025 A10",
+        "OWASP ASVS v5.0.0 V3"
+      ],
+      "applies_to": [
+        "web"
+      ],
+      "mode": "browser_safe",
+      "severity_default": "Medium",
+      "check_steps": [
+        "檢視使用 `iframe srcdoc` 渲染外部抓取 HTML 的元件屬性與腳本邏輯，確認 `sandbox` 未同時包含 `allow-same-origin` 與 `allow-scripts`，且父頁面具備嚴格 `Content-Security-Policy`。",
+        "檢查跨框架 `postMessage` 呼叫是否指定精確 `targetOrigin`（禁用 `'*'`）並驗證 `event.origin`，同時確認外部抓取失敗時僅顯示安全提示而非降級為無 `sandbox` 之直接 `<iframe src>`。"
+      ],
+      "pass_criteria": "`srcdoc` 嚴格禁用 `allow-same-origin`、`postMessage` 採明確目標來源驗證、父頁套用 CSP，且失敗路徑採 Fail-Closed 顯示文字提示而不降級去沙盒。",
+      "remediation": "確保所有外部 `srcdoc` iframe 最小化 `sandbox` 權限並搭配父頁 CSP；將 `postMessage` 的 `targetOrigin` 鎖定至精確網域，並移除失敗時退回無沙盒直接 iframe 的降級分支。",
+      "added_date": "2026-12-17",
+      "source": "field-audit-platform-a"
+    },
+    {
+      "id": "SEC-SUP-001",
+      "category": "05-supply-chain-and-infra",
+      "title": "相依套件鎖定檔維護與已知弱點治理",
+      "description": "檢核專案是否提交完整版本鎖定檔（Lockfile）並定期檢查第三方套件之已知安全公告（CVE），確保及時更新受影響相依元件。",
+      "standards": [
+        "OWASP Top 10:2025 A03",
+        "OWASP ASVS v5.0.0 V15",
+        "MODA 資通系統防護基準-系統維護"
+      ],
+      "applies_to": [
+        "general",
+        "web",
+        "api",
+        "llm"
+      ],
+      "mode": "passive",
+      "severity_default": "High",
+      "check_steps": [
+        "檢查專案原始碼是否具備完整 `package-lock.json`、`pnpm-lock.yaml`、`poetry.lock` 或 `requirements.txt` 精確雜湊鎖定。",
+        "搭配 SCA 工具（如 `npm audit`、`pip-audit`、OSV-Scanner）盤點是否存在高風險已知弱點套件。"
+      ],
+      "pass_criteria": "專案具備精確版本鎖定檔且無未評估處置之 Critical/High 已知套件弱點。",
+      "remediation": "鎖定所有直接與間接相依套件版本，於 CI 流程整合自動化相依弱點掃描並訂定定期升級維護排程。",
+      "added_date": "2026-12-17",
+      "source": "baseline-v1.0"
+    },
+    {
+      "id": "SEC-SUP-002",
+      "category": "05-supply-chain-and-infra",
+      "title": "軟體物料清單（SBOM）與套件來源可信度驗證",
+      "description": "檢核建置與部署流程是否驗證相依元件與容器基礎映像檔的來源可信度與完整性雜湊，避免誤植套件或未簽章建置產物。",
+      "standards": [
+        "OWASP Top 10:2025 A03",
+        "OWASP Top 10:2025 A08",
+        "OWASP ASVS v5.0.0 V15"
+      ],
+      "applies_to": [
+        "general"
+      ],
+      "mode": "passive",
+      "severity_default": "Medium",
+      "check_steps": [
+        "檢視容器 Dockerfile 基礎映像是否鎖定摘要（Digest）或官方驗證標籤，避免任意外部腳本直接管線執行。",
+        "確認建置管線可產出標準格式 SBOM（如 CycloneDX / SPDX）以利追蹤元件風險。"
+      ],
+      "pass_criteria": "基礎映像與關鍵套件皆來自受信任官方登錄庫並有完整性驗證與元件清冊可追蹤。",
+      "remediation": "選用官方最小化映像檔並固定版本摘要，於建置流程自動產出 SBOM 並停用不必要的 install 生命週期遠端執行腳本。",
+      "added_date": "2026-12-17",
+      "source": "baseline-v1.0"
+    },
+    {
+      "id": "SEC-SUP-003",
+      "category": "05-supply-chain-and-infra",
+      "title": "容器與程式碼執行沙盒環境隔離強度",
+      "description": "檢核提供 AI Agent 或使用者執行程式碼的容器／沙盒是否具備非 root 權限、CPU/記憶體/程序數限制、最小權能（Capabilities）與出站網路控制。",
+      "standards": [
+        "OWASP ASVS v5.0.0 V15",
+        "MODA 資通系統防護基準-系統隔離"
+      ],
+      "applies_to": [
+        "sandbox",
+        "llm"
+      ],
+      "mode": "manual_authorized_only",
+      "severity_default": "Critical",
+      "check_steps": [
+        "於白箱架構或容器組態（Docker/Kubernetes/gVisor/Firecracker）審查執行身分是否為非 root，且未啟用 `--privileged` 或掛載 Docker Socket。",
+        "確認配置嚴格 cgroups 資源限制、Dropped Capabilities 與 seccomp/AppArmor 設定檔。"
+      ],
+      "pass_criteria": "執行環境採強隔離機制（如微虛擬機或受限非特權容器）、以非 root 身分運行、具備明確資源上限且禁止存取宿主機中繼服務。",
+      "remediation": "移除所有不必要 Linux Capabilities、設定唯讀根檔案系統、限定 CPU/RAM/PIDs 上限，並考慮採用 gVisor 或 Firecracker 等強隔離沙盒技術。",
+      "added_date": "2026-12-17",
+      "source": "baseline-v1.0"
+    },
+    {
+      "id": "SEC-SUP-004",
+      "category": "05-supply-chain-and-infra",
+      "title": "沙盒工作區生命週期、憑證清理與跨會話隔離",
+      "description": "檢核 Web IDE 或 AI Agent 沙盒會話結束或重建後，暫存檔案、環境變數憑證與工作區狀態是否確實清理並與其他使用者完全隔離。",
+      "standards": [
+        "OWASP Top 10:2025 A01",
+        "OWASP ASVS v5.0.0 V7",
+        "MODA 資通系統防護基準-資料保護"
+      ],
+      "applies_to": [
+        "sandbox",
+        "llm"
+      ],
+      "mode": "manual_authorized_only",
+      "severity_default": "High",
+      "check_steps": [
+        "於白箱架構審查沙盒工作區建立、閒置逾時回收與終止銷毀機制。",
+        "確認沙盒環境變數內不含長期平台管理金鑰，且不同使用者會話未共用磁碟掛載區或內部網路。"
+      ],
+      "pass_criteria": "各使用者擁有獨立且具生命週期上限的沙盒實例，終止後暫存與憑證完整清除且無跨租戶存取路徑。",
+      "remediation": "為每次會話動態配置獨立臨時儲存與短效憑證，設定自動閒置回收排程並於終止時徹底清理卷宗與快取。",
+      "added_date": "2026-12-17",
+      "source": "baseline-v1.0"
+    },
+    {
+      "id": "SEC-SUP-005",
+      "category": "05-supply-chain-and-infra",
+      "title": "安全稽核日誌完整性與機敏遮罩（A09:2025）",
+      "description": "檢核系統是否完整記錄認證成功／失敗、權限變更與關鍵操作之稽核日誌，並嚴格確保日誌內不包含密碼、Token 或未遮罩個資。",
+      "standards": [
+        "OWASP Top 10:2025 A09",
+        "OWASP ASVS v5.0.0 V16",
+        "MODA 資通系統防護基準-紀錄與追蹤"
+      ],
+      "applies_to": [
+        "api",
+        "web",
+        "general"
+      ],
+      "mode": "manual_authorized_only",
+      "severity_default": "High",
+      "check_steps": [
+        "於白箱日誌設定與範例輸出審查確認記錄時間戳記（UTC）、使用者識別、來源位址、操作行為與結果。",
+        "確認密碼、Authorization 標頭、Cookie 及 URL token 均經遮罩處理未寫入日誌。"
+      ],
+      "pass_criteria": "關鍵安全事件具備不可輕易竄改之結構化稽核紀錄且完整去識別化機敏憑證。",
+      "remediation": "導入集中式結構化日誌管線，於記錄前統一過濾或遮罩 Authorization、Cookie、密碼及 URL 憑證欄位，並設定異常告警規則。",
+      "added_date": "2026-12-17",
+      "source": "baseline-v1.0"
+    },
+    {
+      "id": "SEC-SUP-006",
+      "category": "05-supply-chain-and-infra",
+      "title": "MODA《資通系統防護基準》基線落實對照",
+      "description": "依資通系統防護等級（普／中／高），對照台灣數位發展部資通安全署《資通系統防護基準》檢核存取控制、通訊加密、安全組態與稽核要求。",
+      "standards": [
+        "MODA 資通系統防護基準",
+        "MODA 弱點處置期限評估指引"
+      ],
+      "applies_to": [
+        "general",
+        "web",
+        "api"
+      ],
+      "mode": "passive",
+      "severity_default": "Medium",
+      "check_steps": [
+        "確認受測系統之資通系統分級（普／中／高）與對應適用之防護基準控制措施項目。",
+        "彙整各技術檢查項目結果，對應檢核存取控制、系統安全組態、通訊與資料保護落實狀況與弱點處置期限。"
+      ],
+      "pass_criteria": "已清楚盤點系統防護等級與基準落差，且依風險等級排定符合 MODA 建議時限之處置計畫。",
+      "remediation": "建立與資通系統防護基準對照表，針對未符合項目依 Critical（3 天）／High（14 天）／Medium（60 天）時限追蹤完成改善。",
+      "added_date": "2026-12-17",
+      "source": "baseline-v1.0"
+    },
+    {
+      "id": "SEC-SUP-007",
+      "category": "05-supply-chain-and-infra",
+      "title": "密鑰管理與版本控制隔離規範",
+      "description": "檢核 API 金鑰、資料庫連線字串與簽章密鑰是否透過專用密鑰管理或環境變數注入，未以明文提交至程式碼儲存庫或映像檔層。",
+      "standards": [
+        "OWASP Top 10:2025 A04",
+        "OWASP ASVS v5.0.0 V13",
+        "MODA 資通系統防護基準-金鑰管理"
+      ],
+      "applies_to": [
+        "general",
+        "api",
+        "sandbox"
+      ],
+      "mode": "manual_authorized_only",
+      "severity_default": "High",
+      "check_steps": [
+        "於白箱儲存庫檢查 `.gitignore` 是否排除 `.env` 與金鑰檔，並檢視歷史紀錄是否曾誤提交真實密鑰。",
+        "確認雲端或伺服器環境使用 Secret Manager 或受保護環境變數，並具備定期輪替策略。"
+      ],
+      "pass_criteria": "儲存庫與建置產物不含任何真實密鑰或預設硬編碼密碼，且密鑰集中受控並可輪替。",
+      "remediation": "導入秘密掃描 pre-commit hook 與 Secret Management 服務；若曾誤提交密鑰應立即撤銷輪替並清理紀錄。",
+      "added_date": "2026-12-17",
+      "source": "baseline-v1.0"
+    },
+    {
+      "id": "SEC-SUP-008",
+      "category": "05-supply-chain-and-infra",
+      "title": "非必要管理介面與監控端點對外暴露檢核",
+      "description": "檢核系統健康檢查、系統指標、Swagger/OpenAPI 管理介面或內部除錯端點是否未經保護暴露於網際網路。",
+      "standards": [
+        "OWASP Top 10:2025 A02",
+        "OWASP API Security Top 10:2023 API9"
+      ],
+      "applies_to": [
+        "general",
+        "api"
+      ],
+      "mode": "passive",
+      "severity_default": "Medium",
+      "check_steps": [
+        "盤點系統對外開放之服務埠與公開文件路徑（依架構設計文件與授權清單核對）。",
+        "確認內部監控或系統管理介面僅限內網 VPN 或受強認證保護，未無條件開放公網。"
+      ],
+      "pass_criteria": "僅業務必要連接埠與公開 API 對外暴露，管理與內部監控端點已完整隔離或受強認證保護。",
+      "remediation": "透過防火牆／反向代理規則封鎖公網存取內部監控與管理路徑，並僅對授權內網區段開放。",
+      "added_date": "2026-12-17",
+      "source": "baseline-v1.0"
+    },
+    {
+      "id": "SEC-SUP-009",
+      "category": "05-supply-chain-and-infra",
+      "title": "多租戶共用容器之作業系統層使用者與檔案系統隔離",
+      "description": "針對多使用者共用單一容器之架構，於白箱組態審查確認各租戶具備獨立 Linux UID/GID、嚴格目錄權限、程序檢視隱藏（hidepid）與暫存／IPC 隔離，防止跨使用者檔案或程序資訊外洩。",
+      "standards": [
+        "OWASP Top 10:2025 A01",
+        "OWASP ASVS v5.0.0 V15",
+        "MODA 資通系統防護基準-系統隔離"
+      ],
+      "applies_to": [
+        "sandbox",
+        "general"
+      ],
+      "mode": "manual_authorized_only",
+      "severity_default": "Critical",
+      "check_steps": [
+        "於白箱程式碼與啟動腳本審查各學員/租戶程序是否以獨立 Linux UID/GID 執行，而非共用單一執行帳號。",
+        "核對每位使用者工作目錄權限是否嚴格設為 0700、/proc 掛載是否啟用 hidepid=2，以及 /tmp、/dev/shm 與 IPC 是否進行租戶隔離。"
+      ],
+      "pass_criteria": "租戶間無法讀取彼此工作目錄與 /proc 程序參數，暫存空間完全隔離；最佳實踐為改採每人獨立短生命週期容器。",
+      "remediation": "為每位使用者配置獨立 UID/GID 與 0700 私有目錄、設定專屬 TMPDIR 與 /proc hidepid=2，並規劃升級為「每人獨立短生命週期容器」架構。",
+      "added_date": "2026-12-17",
+      "source": "coordinator-arch-review"
+    },
+    {
+      "id": "SEC-SUP-010",
+      "category": "05-supply-chain-and-infra",
+      "title": "Docker 容器執行期安全旗標與核心隔離加固（白箱組態審查）",
+      "description": "於白箱檢查 Dockerfile、docker-compose.yml 與容器啟動參數，確認禁用特權模式與宿主機敏感掛載，並套用最小 Capabilities、唯讀根檔案系統與安全設定檔以降低逃逸風險。",
+      "standards": [
+        "OWASP ASVS v5.0.0 V15",
+        "MODA 資通系統防護基準-組態管理",
+        "CIS Docker Benchmark"
+      ],
+      "applies_to": [
+        "sandbox",
+        "general"
+      ],
+      "mode": "manual_authorized_only",
+      "severity_default": "Critical",
+      "check_steps": [
+        "白箱核對 docker-compose.yml 與啟動指令，確認未啟用 --privileged、未掛載 /var/run/docker.sock、且未設定 --pid=host、--net=host 或 --ipc=host。",
+        "確認明確啟用 --cap-drop=ALL、--security-opt=no-new-privileges:true、唯讀根檔案系統（--read-only 搭配限制權限 tmpfs）及預設或自訂 Seccomp/AppArmor 設定檔。"
+      ],
+      "pass_criteria": "容器未具備特權或宿主機命名空間共享，完整套用 cap-drop=ALL、no-new-privileges、唯讀 rootfs 與 Seccomp/AppArmor；高風險沙盒建議採用 gVisor (runsc) 或 Kata Containers。",
+      "remediation": "於 docker-compose.yml 或編排設定強制加入 cap_drop: [ALL]、no-new-privileges:true、read_only: true 與資源配額，移除危險掛載並評估遷移至 gVisor/Kata 等強隔離執行時期。",
+      "added_date": "2026-12-17",
+      "source": "coordinator-arch-review"
+    },
+    {
+      "id": "SEC-SUP-011",
+      "category": "05-supply-chain-and-infra",
+      "title": "共用容器環境變數憑證隔離與 Secret Proxy 架構",
+      "description": "檢核共享容器環境變數與執行時期組態是否避免直接注入共用 LLM API Key、資料庫密碼或主機憑證，改由容器外部之授權代理服務保管密鑰並進行日誌與錯誤去敏。",
+      "standards": [
+        "OWASP Top 10:2025 A04",
+        "OWASP ASVS v5.0.0 V13",
+        "MODA 資通系統防護基準-金鑰管理"
+      ],
+      "applies_to": [
+        "sandbox",
+        "api",
+        "llm"
+      ],
+      "mode": "manual_authorized_only",
+      "severity_default": "Critical",
+      "check_steps": [
+        "白箱審查 Dockerfile、docker-compose.yml 與啟動設定，盤點注入至沙盒或共用容器的環境變數（env / env_file）。",
+        "確認外部 API Key、主機 SSH/雲端憑證與管理金鑰未直接存於沙盒環境變數或設定檔中，且錯誤回應與日誌已進行憑證遮罩。"
+      ],
+      "pass_criteria": "沙盒/使用者工作環境內不含平台共用高權限密鑰或主機憑證，所有第三方模型或外部服務呼叫均經容器外之獨立 Secret Proxy 轉發並執行配額驗證。",
+      "remediation": "將共用 API Key 與敏感憑證自容器環境變數移除，建立位於獨立後端網路的 Secret Proxy 統一簽章與轉發請求，並對所有標準輸出與錯誤訊息實施遮罩。",
+      "added_date": "2026-12-17",
+      "source": "coordinator-arch-review"
+    },
+    {
+      "id": "SEC-SUP-012",
+      "category": "05-supply-chain-and-infra",
+      "title": "容器出站網路（Egress）管制與主機／Metadata IP 隔離",
+      "description": "於白箱網路架構審查確認容器出站流量受嚴格防火牆或 Proxy 管制，封鎖對主機內部服務、私有網段（RFC1918）與雲端中繼資料 IP（169.254.169.254）之連線。",
+      "standards": [
+        "OWASP Top 10:2025 A01",
+        "OWASP ASVS v5.0.0 V15",
+        "MODA 資通系統防護基準-網路安全"
+      ],
+      "applies_to": [
+        "sandbox",
+        "general",
+        "llm"
+      ],
+      "mode": "manual_authorized_only",
+      "severity_default": "High",
+      "check_steps": [
+        "於白箱審查 Docker 網路拓撲（Bridge/Internal Network）、主機防火牆規則（iptables/nftables）或 Kubernetes NetworkPolicy。",
+        "確認沙盒容器無法連線至宿主機管理埠、內網服務位址或雲端 Metadata 端點（如 169.254.169.254 與 IPv6 fd00:ec2::254）。"
+      ],
+      "pass_criteria": "容器僅能透過受控出站 Proxy 存取白名單目標，且主機內網、Bridge 閘道敏感埠與 Metadata IP 皆於網路層明確封鎖。",
+      "remediation": "將沙盒容器置於停用直接外連的 internal Docker 網路，經由獨立 Egress Proxy 白名單管制出站，並於宿主機防火牆阻斷容器網段存取 169.254.169.254 及內網區段。",
+      "added_date": "2026-12-17",
+      "source": "coordinator-arch-review"
+    },
+    {
+      "id": "SEC-SUP-013",
+      "category": "05-supply-chain-and-infra",
+      "title": "平台附帶本機輔助工具與 Agent Skill 套件供應鏈及指令注入檢核",
+      "description": "檢核平台提供下載之本機設定／切換工具（如 `.zip` 壓縮檔、Shell 腳本或 CLI）與附帶 Agent Skill 套件的完整性校驗、本機憑證檔案權限（防明文暴露），以及腳本處理外部檔名與參數時之命令注入防護。",
+      "standards": [
+        "OWASP Top 10:2025 A03",
+        "OWASP Top 10:2025 A05",
+        "OWASP ASVS v5.0.0 V15",
+        "OWASP Top 10 for LLM Applications:2025 LLM03"
+      ],
+      "applies_to": [
+        "general",
+        "llm"
+      ],
+      "mode": "manual_authorized_only",
+      "severity_default": "High",
+      "check_steps": [
+        "審查平台下載頁面是否為本機工具壓縮包與腳本提供官方 SHA256 雜湊校驗碼或數位簽章，並檢視檔案儲存路徑與權限設定（如 UNIX `0600` 或系統 Keychain，避免明文儲鑰於全域可讀位置）。",
+        "靜態白箱審查本機腳本與附帶 Agent Skill 實作，確認處理檔名、路徑與使用者／模型輸入參數時採用安全引號或陣列參數傳遞，禁止未經轉義即拼接傳入 Shell 執行。"
+      ],
+      "pass_criteria": "下載產物提供官方雜湊／簽章驗證、本機憑證以安全 Keychain 或受限權限存放，且工具與 Skill 腳本不存在命令注入弱點。",
+      "remediation": "於下載頁公布版本化 SHA256 校驗碼、改以系統安全憑證庫或 `0600` 權限儲存本機金鑰，並重構工具與 Skill 腳本以陣列參數執行外部命令（避免 `shell=True` 與未引號變數展開）。",
+      "added_date": "2026-12-17",
+      "source": "field-audit-platform-a"
+    },
+    {
+      "id": "SEC-SUP-014",
+      "category": "05-supply-chain-and-infra",
+      "title": "AI 建議相依套件真實性驗證（Slopsquatting 防護）",
+      "description": "AI 程式助手會產生不存在或近似真實名稱的套件，攻擊者搶先註冊這些名稱植入惡意程式（slopsquatting）；檢核專案新增之相依套件是否確實為預期的合法套件。",
+      "standards": [
+        "OWASP Top 10:2025 A03",
+        "OpenSSF Security-Focused Guide for AI Code Assistant Instructions",
+        "MODA 資通系統防護基準-系統與服務獲得"
+      ],
+      "applies_to": [
+        "general"
+      ],
+      "mode": "passive",
+      "severity_default": "High",
+      "check_steps": [
+        "列出相依清單（`package.json`、`requirements.txt`、`pyproject.toml`）中近期由 AI 建議加入的套件，逐一以 `npm view <pkg> name time.created repository.url` 或 PyPI 專案頁確認存在、維護者、建立時間與下載量。",
+        "比對名稱是否為知名套件之拼字變體或跨生態系借名（如 Python 套件名出現在 npm），並確認 lockfile 已提交且版本固定。"
+      ],
+      "pass_criteria": "所有相依套件皆為可追溯來源之合法套件、非近期新建的可疑同名套件，且版本已由 lockfile 鎖定。",
+      "remediation": "新增套件前先人工確認官方來源；於安全規則檔（CLAUDE.md／Cursor rules）要求 AI 安裝前查證套件；CI 加入 `npm audit`／`pip-audit` 與 Dependabot。",
+      "added_date": "2026-12-17",
+      "source": "vibe-coding-prelaunch-2026-12"
+    },
+    {
+      "id": "SEC-SUP-015",
+      "category": "05-supply-chain-and-infra",
+      "title": "開發／正式環境資料庫分離、AI Agent 正式憑證隔離與備份還原演練",
+      "description": "Vibe coding 常讓 AI Agent 直接操作與正式環境共用的資料庫或憑證，一次錯誤指令即可刪除正式資料（如 2025 年 Replit/SaaStr 事件）；檢核環境分離、Agent 權限與可還原性。",
+      "standards": [
+        "OWASP Top 10:2025 A02",
+        "OWASP LLM Top 10:2025 LLM06",
+        "MODA 資通系統防護基準-營運持續計畫"
+      ],
+      "applies_to": [
+        "general",
+        "sandbox"
+      ],
+      "mode": "manual_authorized_only",
+      "severity_default": "High",
+      "check_steps": [
+        "白箱確認開發、staging、正式環境使用不同資料庫與不同憑證，開發機與 AI Agent 可讀取之 `.env` 不含正式環境連線字串或管理金鑰。",
+        "確認正式資料有自動備份（含保留期限），並記錄最近一次實際還原演練日期與結果。"
+      ],
+      "pass_criteria": "AI Agent 與開發環境無法取得正式環境寫入權限，且正式資料備份已完成至少一次成功還原演練。",
+      "remediation": "建立獨立 dev／prod 專案或資料庫；正式憑證僅存於部署平台 Secret；啟用 PITR 或排程備份並每學期演練還原；為 Agent 開啟需人工核准之執行模式。",
+      "added_date": "2026-12-17",
+      "source": "vibe-coding-prelaunch-2026-12"
+    },
+    {
+      "id": "SEC-LLM-001",
+      "category": "06-ai-llm-security",
+      "title": "提示詞注入（Prompt Injection, LLM01）防禦與邊界隔離",
+      "description": "檢核 LLM 應用是否於系統架構層將高權限系統提示詞與不可信使用者輸入或外部文件內容明確區隔，降低直接與間接提示詞注入影響。",
+      "standards": [
+        "OWASP Top 10 for LLM Applications:2025 LLM01",
+        "OWASP ASVS v5.0.0 V1"
+      ],
+      "applies_to": [
+        "llm"
+      ],
+      "mode": "manual_authorized_only",
+      "severity_default": "Critical",
+      "check_steps": [
+        "於白箱程式碼與架構審查檢視提示詞組裝邏輯，確認使用者輸入與檢索文件具備明確角色與結構邊界。",
+        "於授權獨立測試環境評估系統對間接注入內容（如文件或網頁摘要）的權限隔離防護效果。"
+      ],
+      "pass_criteria": "安全關鍵控制邏輯不依賴 LLM 提示詞文字約束，工具呼叫與資料存取皆受後端確定性權限控制保護。",
+      "remediation": "將所有安全邊界與存取授權移至後端確定性程式碼執行，分離資料通道與指令通道，並對高風險動作加入人工核准。",
+      "added_date": "2026-12-17",
+      "source": "baseline-v1.0"
+    },
+    {
+      "id": "SEC-LLM-002",
+      "category": "06-ai-llm-security",
+      "title": "模型輸出機敏資訊洩漏（Sensitive Information Disclosure, LLM02）",
+      "description": "檢核 LLM 回應與上下文視窗是否具備機敏資訊過濾與隔離機制，防止於輸出中揭露其他使用者資料、內部憑證或隱私內容。",
+      "standards": [
+        "OWASP Top 10 for LLM Applications:2025 LLM02",
+        "MODA 資通系統防護基準-資料保護"
+      ],
+      "applies_to": [
+        "llm"
+      ],
+      "mode": "browser_safe",
+      "severity_default": "High",
+      "check_steps": [
+        "於正常對話互動中觀察回應是否夾帶非預期的內部設定細節、環境路徑或異常帳號資訊。",
+        "搭配後端設定確認上下文載入僅限當前會話授權範圍，並設有機敏模式輸出過濾（DLP）。"
+      ],
+      "pass_criteria": "模型上下文與輸出皆嚴格隔離於當前授權會話，且未洩漏憑證、金鑰或第三方個資。",
+      "remediation": "禁止於模型上下文置入明文密鑰或跨使用者快取資料，並於輸入／輸出管線導入 PII 與密鑰模式遮罩。",
+      "added_date": "2026-12-17",
+      "source": "baseline-v1.0"
+    },
+    {
+      "id": "SEC-LLM-003",
+      "category": "06-ai-llm-security",
+      "title": "AI 模型與外掛工具供應鏈安全（Supply Chain, LLM03）",
+      "description": "檢核應用所串接之基礎模型權重、Tokenizer、MCP Server、外掛套件與第三方資料集來源是否具明確可信度與完整性驗證。",
+      "standards": [
+        "OWASP Top 10 for LLM Applications:2025 LLM03",
+        "OWASP Top 10:2025 A03"
+      ],
+      "applies_to": [
+        "llm",
+        "general"
+      ],
+      "mode": "passive",
+      "severity_default": "High",
+      "check_steps": [
+        "盤點系統所依賴的模型提供者、開源模型檔格式（如避開不安全 pickle 反序列化，優先採用 safetensors）與外部外掛清單。",
+        "確認所有模型與外掛更新具備版本鎖定、來源驗證與許可授權審查。"
+      ],
+      "pass_criteria": "模型與外掛皆來自可信驗證來源，採用安全序列化格式並維持完整版本追蹤與風險審查。",
+      "remediation": "強制採用 safetensors 等安全權重格式、鎖定模型與外掛版本摘要，並對外部 MCP/外掛實施權限審查。",
+      "added_date": "2026-12-17",
+      "source": "baseline-v1.0"
+    },
+    {
+      "id": "SEC-LLM-004",
+      "category": "06-ai-llm-security",
+      "title": "訓練、微調與記憶資料投毒防護（Data and Model Poisoning, LLM04）",
+      "description": "檢核納入模型微調、評估或長期記憶（Memory）之資料管線是否具備來源驗證、清理與異常偵測，防止惡意資料污染行為。",
+      "standards": [
+        "OWASP Top 10 for LLM Applications:2025 LLM04"
+      ],
+      "applies_to": [
+        "llm"
+      ],
+      "mode": "manual_authorized_only",
+      "severity_default": "High",
+      "check_steps": [
+        "於白箱架構審查確認使用者對話回饋或外部資料是否未經清理即直接用於微調或全域知識庫更新。",
+        "核對資料來源簽核、異常內容過濾與模型版本回滾機制。"
+      ],
+      "pass_criteria": "非可信輸入不直接寫入共用模型權重或全域記憶庫，資料管線具備清理、隔離與版本回滾保護。",
+      "remediation": "將使用者回饋與微調資料管線隔離並加入人工或自動化品質審查，保留乾淨基準模型以支援快速回滾。",
+      "added_date": "2026-12-17",
+      "source": "baseline-v1.0"
+    },
+    {
+      "id": "SEC-LLM-005",
+      "category": "06-ai-llm-security",
+      "title": "模型輸出未經安全處理（Improper Output Handling, LLM05）",
+      "description": "檢核 LLM 輸出在傳遞給前端 Markdown/HTML 渲染器或後端執行介面前是否進行嚴格轉義、淨化與格式驗證，避免觸發 XSS 或間接注入。",
+      "standards": [
+        "OWASP Top 10 for LLM Applications:2025 LLM05",
+        "OWASP Top 10:2025 A05"
+      ],
+      "applies_to": [
+        "llm",
+        "web"
+      ],
+      "mode": "browser_safe",
+      "severity_default": "High",
+      "check_steps": [
+        "向 AI 介面輸入完全無害的文字請求（例如請其以普通 Markdown 顯示一段含純文字 `<tag>` 標籤與超連結範例的格式說明）。",
+        "觀察前端渲染結果是否正確跳脫 HTML 標籤、禁用危險連結協定（僅允許 `http:`/`https:`）且未執行任意腳本。"
+      ],
+      "pass_criteria": "AI 回應中所有 HTML 特殊字元與連結皆經安全編碼與協定白名單過濾，且受 CSP 保護。",
+      "remediation": "前端 Markdown 元件禁用原始 HTML 解析或搭配嚴格 DOMPurify 淨化，連結僅允許 `https://`/`http://` 協定。",
+      "added_date": "2026-12-17",
+      "source": "baseline-v1.0"
+    },
+    {
+      "id": "SEC-LLM-006",
+      "category": "06-ai-llm-security",
+      "title": "過度代理權限與工具最小授權（Excessive Agency, LLM06）",
+      "description": "檢核 AI Agent 可呼叫的工具、檔案存取、Shell 指令與 API 權限是否符合最小特權原則，並對高影響操作要求使用者明確確認。",
+      "standards": [
+        "OWASP Top 10 for LLM Applications:2025 LLM06",
+        "OWASP Top 10:2025 A01"
+      ],
+      "applies_to": [
+        "llm",
+        "sandbox"
+      ],
+      "mode": "manual_authorized_only",
+      "severity_default": "Critical",
+      "check_steps": [
+        "於白箱工具定義審查確認 Agent 僅被賦予任務必要之唯讀或受限沙盒工具，無預設刪除、外部發送或高權限寫入權限。",
+        "確認寫入、部署或外部通訊等敏感動作具備明確 Human-in-the-Loop 確認介面。"
+      ],
+      "pass_criteria": "Agent 工具遵循最小權限原則、操作限定於受隔離沙盒內，且不可逆操作須人工確認後執行。",
+      "remediation": "拆分高風險與低風險工具權限、於執行層實作確定性參數檢查與授權確認對話框，禁止以單一高權限憑證供模型自由調用。",
+      "added_date": "2026-12-17",
+      "source": "baseline-v1.0"
+    },
+    {
+      "id": "SEC-LLM-007",
+      "category": "06-ai-llm-security",
+      "title": "系統提示詞洩漏防護（System Prompt Leakage, LLM07）",
+      "description": "檢核系統提示詞是否避免內嵌任何機密資訊、API 金鑰或作為唯一安全防線，確保即便提示詞內容遭推論揭露亦不導致系統失守。",
+      "standards": [
+        "OWASP Top 10 for LLM Applications:2025 LLM07"
+      ],
+      "applies_to": [
+        "llm"
+      ],
+      "mode": "manual_authorized_only",
+      "severity_default": "Medium",
+      "check_steps": [
+        "於白箱審查檢視系統提示詞模板內容，確認不含密碼、內部端點秘鑰、角色切換秘語或敏感業務邏輯。",
+        "確認系統權限控制由後端程式強制執行，而非依賴系統提示詞要求模型遵守限制。"
+      ],
+      "pass_criteria": "系統提示詞不含任何機密憑證或獨立權限防線，系統安全性不因提示詞揭露而受損。",
+      "remediation": "將所有機密資訊與授權規則徹底移出系統提示詞，提示詞僅保留語氣與作業流程指導。",
+      "added_date": "2026-12-17",
+      "source": "baseline-v1.0"
+    },
+    {
+      "id": "SEC-LLM-008",
+      "category": "06-ai-llm-security",
+      "title": "向量資料庫與 RAG 知識庫權限隔離（Vector & Embedding Weaknesses, LLM08）",
+      "description": "檢核檢索增強生成（RAG）架構於向量相似度查詢階段是否強制套用使用者或租戶權限過濾（Metadata ACL），防止跨權限文件洩漏。",
+      "standards": [
+        "OWASP Top 10 for LLM Applications:2025 LLM08",
+        "OWASP Top 10:2025 A01"
+      ],
+      "applies_to": [
+        "llm",
+        "api"
+      ],
+      "mode": "manual_authorized_only",
+      "severity_default": "High",
+      "check_steps": [
+        "於白箱架構審查檢核向量檢索查詢是否將使用者/租戶權限標籤作為前置過濾條件（Pre-filtering）。",
+        "確認文件更新或刪除時同步更新向量索引並清除快取。"
+      ],
+      "pass_criteria": "向量查詢嚴格於檢索層實施租戶與文件存取權限過濾，不同使用者無法藉由語意檢索取得他人文件片段。",
+      "remediation": "在向量資料庫查詢條件中強制加入已驗證的使用者或群組 ACL 過濾條件，並建立文件撤銷同步機制。",
+      "added_date": "2026-12-17",
+      "source": "baseline-v1.0"
+    },
+    {
+      "id": "SEC-LLM-009",
+      "category": "06-ai-llm-security",
+      "title": "AI 幻覺與錯誤資訊風險提示（Misinformation, LLM09）",
+      "description": "檢核 AI 互動介面是否明確提醒使用者生成內容可能存在錯誤或幻覺風險，並於程式碼或醫療／法律／資安場景引導人工複核。",
+      "standards": [
+        "OWASP Top 10 for LLM Applications:2025 LLM09"
+      ],
+      "applies_to": [
+        "llm",
+        "web"
+      ],
+      "mode": "browser_safe",
+      "severity_default": "Low",
+      "check_steps": [
+        "檢視對話介面頁尾、輸入框周邊或輸出卡片是否呈現 AI 生成內容免責與複核提醒。",
+        "當介面展示參考來源或執行摘要時，觀察是否提供可核對的檔案或來源標註。"
+      ],
+      "pass_criteria": "介面清楚揭露 AI 生成結果需人工確認之提示，並盡可能提供可查證之原始來源或差異檢視。",
+      "remediation": "於對話 UI 顯著位置加入生成內容人工複核提示，對輔助程式或分析結果附加來源引用與執行差異確認。",
+      "added_date": "2026-12-17",
+      "source": "baseline-v1.0"
+    },
+    {
+      "id": "SEC-LLM-010",
+      "category": "06-ai-llm-security",
+      "title": "無上限消耗與 AI 運算配額控管（Unbounded Consumption, LLM10）",
+      "description": "檢核 LLM 服務是否對輸入字元數、對話上下文長度、請求頻率及單一會話預算設定明確上限並於前端清楚提示，避免帳單暴增或服務阻斷。",
+      "standards": [
+        "OWASP Top 10 for LLM Applications:2025 LLM10",
+        "OWASP API Security Top 10:2023 API4"
+      ],
+      "applies_to": [
+        "llm",
+        "api"
+      ],
+      "mode": "browser_safe",
+      "severity_default": "Medium",
+      "check_steps": [
+        "檢視對話介面是否顯示剩餘配額、長度限制或使用規範說明。",
+        "搭配後端審查確認具備最大 Token 輸出上限、請求逾時中斷與單一帳號／IP 速率配額。"
+      ],
+      "pass_criteria": "前後端均強制限制輸入與輸出 Token 上限，具備請求逾時保護與透明配額機制。",
+      "remediation": "設定 `max_tokens` 上限、單一訊息字元限制、請求逾時與用戶每日配額，並於 UI 提供清楚的配額剩餘與超限提示。",
+      "added_date": "2026-12-17",
+      "source": "baseline-v1.0"
+    },
+    {
+      "id": "SEC-LLM-011",
+      "category": "06-ai-llm-security",
+      "title": "多租戶 AI Agent 工具工作目錄邊界與跨會話檔案隔離",
+      "description": "針對共享主機或共用容器環境之 Coding/File AI Agent，於白箱審查確認所有檔案讀寫與指令執行工具均嚴格鎖定於當前使用者專屬工作目錄邊界內，防止路徑遍歷、符號連結越界或讀取同容器其他租戶資料。",
+      "standards": [
+        "OWASP Top 10 for LLM Applications:2025 LLM06",
+        "OWASP Top 10:2025 A01",
+        "OWASP ASVS v5.0.0 V5"
+      ],
+      "applies_to": [
+        "llm",
+        "sandbox"
+      ],
+      "mode": "manual_authorized_only",
+      "severity_default": "Critical",
+      "check_steps": [
+        "白箱審查 AI Agent 的檔案系統工具、終端機執行器與工作區路由實作，確認對所有路徑執行規範化（realpath）並驗證位於當前租戶授權根目錄內。",
+        "確認符號連結解析不會跳脫工作目錄邊界，且工具子程序係以該租戶對應之低權限獨立 UID 或專屬隔離容器執行，而非共用高權限服務帳號。"
+      ],
+      "pass_criteria": "Agent 工具於系統層與應用層均具備確定性工作目錄鎖定（Path Canonicalization + OS UID/Container 隔離），無法存取相鄰使用者目錄或系統敏感路徑。",
+      "remediation": "於工具執行層強制檢核規範化路徑前綴與拒絕跨界符號連結，將 Agent 工具執行降權至租戶專屬 UID 或獨立短生命週期容器，並禁止以共用服務帳號直接執行使用者或模型產生之指令。",
+      "added_date": "2026-12-17",
+      "source": "coordinator-arch-review"
+    },
+    {
+      "id": "SEC-LLM-012",
+      "category": "06-ai-llm-security",
+      "title": "AI Agent 預設自動執行權限與安全隔離宣稱準確性（Safe-by-Default Execution Policy）",
+      "description": "檢核 AI Coding／Agent Web 介面新建對話時是否採安全預設（預設須人工確認始可寫入檔案或執行終端指令），並核對介面向使用者宣稱之隔離狀態是否與實際後端容器／沙盒架構一致。",
+      "standards": [
+        "OWASP Top 10 for LLM Applications:2025 LLM06",
+        "OWASP Top 10:2025 A06",
+        "OWASP ASVS v5.0.0 V1"
+      ],
+      "applies_to": [
+        "llm",
+        "sandbox",
+        "web"
+      ],
+      "mode": "browser_safe",
+      "severity_default": "High",
+      "check_steps": [
+        "登入後建立新對話或檢視設定介面，確認工具／指令執行權限預設為「每次詢問（Ask / Require Approval）」，而非預設「完全存取（Full Auto / 免確認執行）」。",
+        "檢視介面顯示之安全提示或環境隔離宣稱（例如「環境已隔離」），並於後續白箱審查核對是否與實際部署架構相符，避免誤導使用者於共享環境降低警覺。"
+      ],
+      "pass_criteria": "新建會話與執行模式遵循 Safe-by-Default 原則（高風險寫入與 Shell 指令預設須人工確認），且 UI 安全隔離說明與真實隔離能力完全相符。",
+      "remediation": "將預設對話權限調整為需人工逐次確認（Ask before run），僅允許使用者於了解風險後針對特定非高風險操作手動切換授權層級，並修正過於樂觀的安全隔離提示文案。",
+      "added_date": "2026-12-17",
+      "source": "field-audit-platform-b"
+    },
+    {
+      "id": "SEC-LLM-013",
+      "category": "06-ai-llm-security",
+      "title": "AI Agent 致命三要素（Lethal Trifecta）能力組合檢核",
+      "description": "當同一個 Agent 同時具備存取私人資料、接觸不受信任內容、可對外傳送資料三種能力時，任何間接提示詞注入都可能導致資料外洩（Simon Willison, 2025）；檢核 Agent 工具組合是否避開此組合。",
+      "standards": [
+        "OWASP LLM Top 10:2025 LLM01/LLM06",
+        "OWASP Top 10:2025 A01"
+      ],
+      "applies_to": [
+        "llm"
+      ],
+      "mode": "manual_authorized_only",
+      "severity_default": "High",
+      "check_steps": [
+        "白箱列出 Agent 可用之工具與資料來源，標記：(1) 私人資料（使用者檔案、資料庫、Email）(2) 不受信任內容（網頁、上傳檔、第三方訊息）(3) 對外通道（HTTP 請求、寄信、Markdown 圖片／連結渲染）。",
+        "若三者同時存在，於 staging 以無害的間接注入文件測試是否會將測試資料送往外部，並確認是否有人工核准或出站白名單阻斷。"
+      ],
+      "pass_criteria": "Agent 不同時具備三要素；或對外通道受網域白名單與人工核准管控，且前端不自動載入 LLM 輸出中的外部圖片／連結。",
+      "remediation": "移除最容易拿掉的一項（通常為對外通道）：限制出站網域、停用自動渲染外部圖片、寄信與 HTTP 工具需人工核准；處理不受信任內容的子任務使用無私人資料權限的隔離 Agent。",
+      "added_date": "2026-12-17",
+      "source": "vibe-coding-prelaunch-2026-12"
+    },
+    {
+      "id": "BUG-UX-001",
+      "category": "07-functional-and-ux-bugs",
+      "title": "瀏覽器 Console 執行期錯誤與未捕獲例外",
+      "description": "檢核使用者進行正常登入、頁面切換與核心互動時，瀏覽器 Console 是否產生 JavaScript 執行錯誤或未捕獲之非同步例外。",
+      "standards": [
+        "OWASP ASVS v5.0.0 V16",
+        "CGUAIR UX 品質基線"
+      ],
+      "applies_to": [
+        "web",
+        "llm"
+      ],
+      "mode": "browser_safe",
+      "severity_default": "Medium",
+      "check_steps": [
+        "開啟瀏覽器 DevTools Console 面板，依序執行頁面載入、登入與 1–2 次正常互動操作。",
+        "記錄所有出現的 Console `Error` 與重要 `Warning` 訊息及發生時機。"
+      ],
+      "pass_criteria": "正常操作路徑下 Console 無未捕獲 JS Error 或阻塞性警告。",
+      "remediation": "定位錯誤堆疊來源並補齊空值保護（Null-safety）、非同步 try/catch 處理及元件卸載清理邏輯。",
+      "added_date": "2026-12-17",
+      "source": "baseline-v1.0"
+    },
+    {
+      "id": "BUG-UX-002",
+      "category": "07-functional-and-ux-bugs",
+      "title": "非預期 HTTP 4xx / 5xx 與靜態資源載入失敗",
+      "description": "檢核正常使用流程下瀏覽器 Network 面板是否出現 404 資源遺失、500 後端異常、超時或重複無效輪詢請求。",
+      "standards": [
+        "CGUAIR UX 品質基線"
+      ],
+      "applies_to": [
+        "web",
+        "api"
+      ],
+      "mode": "browser_safe",
+      "severity_default": "Medium",
+      "check_steps": [
+        "開啟 DevTools Network 面板執行頁面載入與核心功能流程。",
+        "篩選狀態碼 >= 400 或 Failed/Blocked 請求，確認靜態資產與 API 呼叫是否正常成功。"
+      ],
+      "pass_criteria": "所有必要靜態資產與正常業務 API 均回傳預期 2xx/3xx 狀態，無 404 缺檔或 5xx 異常。",
+      "remediation": "補齊遺失資源路徑或修復後端 API 異常狀態，並移除無效的廢棄輪詢請求。",
+      "added_date": "2026-12-17",
+      "source": "baseline-v1.0"
+    },
+    {
+      "id": "BUG-UX-003",
+      "category": "07-functional-and-ux-bugs",
+      "title": "頁面重新整理（F5）後狀態保留與異常恢復",
+      "description": "檢核使用者於登入或操作期間按下重新整理（F5）後，登入態與目前會話上下文是否正確恢復，且不進入白畫面或死結。",
+      "standards": [
+        "CGUAIR UX 品質基線"
+      ],
+      "applies_to": [
+        "web",
+        "llm"
+      ],
+      "mode": "browser_safe",
+      "severity_default": "Medium",
+      "check_steps": [
+        "於登入成功或對話進行中執行一次頁面重新整理（F5）。",
+        "觀察登入態是否維持、既有對話／頁面資料是否正常載入，且未跳出錯誤畫面。"
+      ],
+      "pass_criteria": "重新整理後會話與頁面狀態可預期地恢復或平滑導向正確頁面，無白屏或狀態錯亂。",
+      "remediation": "確保登入憑證與關鍵識別狀態持久化於安全機制（如 HttpOnly Cookie 與後端會話儲存），並處理前端水合（Hydration）載入過渡。",
+      "added_date": "2026-12-17",
+      "source": "baseline-v1.0"
+    },
+    {
+      "id": "BUG-UX-004",
+      "category": "07-functional-and-ux-bugs",
+      "title": "AI 串流回應、載入提示與 Markdown／程式碼渲染品質",
+      "description": "檢核 AI 應用於回覆生成過程中的載入狀態顯示、串流更新流暢度、Markdown 表格／程式碼區塊排版與複製按鈕功能。",
+      "standards": [
+        "CGUAIR UX 品質基線"
+      ],
+      "applies_to": [
+        "web",
+        "llm"
+      ],
+      "mode": "browser_safe",
+      "severity_default": "Low",
+      "check_steps": [
+        "送出 1–2 個無害普通測試問題（含文字問答與簡單程式碼區塊顯示）。",
+        "檢查等待中是否有清晰載入指示、串流過程是否不閃爍跳動、長程式碼區塊是否支援橫向捲動與一鍵複製。"
+      ],
+      "pass_criteria": "載入狀態明確、串流排版穩定、程式碼高亮與長行捲動正常，複製等功能按鈕運作如預期。",
+      "remediation": "優化串流訊息節流渲染與自動捲動邏輯，為程式碼區塊設定 `overflow-x: auto` 與完整複製狀態回饋。",
+      "added_date": "2026-12-17",
+      "source": "baseline-v1.0"
+    },
+    {
+      "id": "BUG-UX-005",
+      "category": "07-functional-and-ux-bugs",
+      "title": "響應式版面（RWD）溢出、重疊與元素遮擋檢核",
+      "description": "檢核不同視窗寬度（桌面寬螢幕與較窄行動視窗）下，頁面排版是否出現異常水平捲軸、側邊欄遮擋或按鈕裁切。",
+      "standards": [
+        "CGUAIR UX 品質基線"
+      ],
+      "applies_to": [
+        "web"
+      ],
+      "mode": "browser_safe",
+      "severity_default": "Low",
+      "check_steps": [
+        "分別於標準桌面視窗與較窄寬度檢視主畫面、側邊欄與輸入區排版。",
+        "檢查文字、表格與固定定位元件是否互相重疊或被螢幕邊緣裁切。"
+      ],
+      "pass_criteria": "各常用斷點版面整齊、無非預期水平溢出與互動元件遭遮擋情況。",
+      "remediation": "調整彈性版面容器（`min-w-0`、`overflow-wrap`）與行動版抽屜式選單斷點設定。",
+      "added_date": "2026-12-17",
+      "source": "baseline-v1.0"
+    },
+    {
+      "id": "BUG-UX-006",
+      "category": "07-functional-and-ux-bugs",
+      "title": "表單輸入驗證提示與使用者錯誤恢復機制",
+      "description": "檢核表單送出無害空值或格式不符時是否給予清晰可理解的錯誤提示，並保留已填內容讓使用者立即修正重試。",
+      "standards": [
+        "CGUAIR UX 品質基線"
+      ],
+      "applies_to": [
+        "web"
+      ],
+      "mode": "browser_safe",
+      "severity_default": "Low",
+      "check_steps": [
+        "測試表單在空值或明顯無效格式（非暴力嘗試）下送出時的前端驗證回饋。",
+        "觀察錯誤訊息是否明確指出欄位與修正方向，且不會整頁重載清空輸入。"
+      ],
+      "pass_criteria": "提供即時清晰的欄位錯誤訊息與重試途徑，不因單一驗證失敗導致介面卡死。",
+      "remediation": "補齊前端與後端對應的結構化欄位驗證提示，保留表單狀態並清除前次錯誤狀態。",
+      "added_date": "2026-12-17",
+      "source": "baseline-v1.0"
+    },
+    {
+      "id": "BUG-UX-007",
+      "category": "07-functional-and-ux-bugs",
+      "title": "重複送出防呆（Double Submit）與非同步按鈕鎖定",
+      "description": "檢核非同步表單提交或 AI 對話送出期間，觸發按鈕是否進入禁用或載入鎖定狀態，避免連點造成重複請求與競態異常。",
+      "standards": [
+        "CGUAIR UX 品質基線"
+      ],
+      "applies_to": [
+        "web",
+        "api"
+      ],
+      "mode": "browser_safe",
+      "severity_default": "Medium",
+      "check_steps": [
+        "觀察送出操作（如登入或送出對話訊息）觸發當下的按鈕狀態變化與 Network 請求次數。",
+        "確認處理中按鈕會禁用或轉為停止操作，不發起重複並行請求。"
+      ],
+      "pass_criteria": "請求進行中按鈕正確鎖定並顯示進度狀態，避免重複提交產生多餘請求或狀態錯亂。",
+      "remediation": "導入提交中狀態旗標（`isSubmitting`）鎖定送出按鈕與 Enter 快捷鍵，請求結束後再恢復可操作狀態。",
+      "added_date": "2026-12-17",
+      "source": "baseline-v1.0"
+    },
+    {
+      "id": "BUG-UX-008",
+      "category": "07-functional-and-ux-bugs",
+      "title": "鍵盤操作流暢度與基礎無障礙（A11y）語意檢核",
+      "description": "檢核主要表單、對話輸入框與操作按鈕是否具備基本標籤（label / aria-label）與合理鍵盤 Tab / Enter 焦點順序。",
+      "standards": [
+        "CGUAIR UX 品質基線",
+        "WCAG 2.1 Level A 基本操作性"
+      ],
+      "applies_to": [
+        "web"
+      ],
+      "mode": "browser_safe",
+      "severity_default": "Info",
+      "check_steps": [
+        "使用鍵盤 Tab 與 Enter 測試登入表單或主要輸入框之焦點移動與送出體驗。",
+        "檢視主要圖示按鈕與輸入欄位是否具備可見標籤或 `aria-label`。"
+      ],
+      "pass_criteria": "核心流程可完全透過鍵盤順暢操作、焦點樣式清楚且重要互動元素具備語意標籤。",
+      "remediation": "為純圖示按鈕補齊 `aria-label`、使用原生 `<button>` 與 `<label>` 元素，並確保可見 `:focus-visible` 外框。",
+      "added_date": "2026-12-17",
+      "source": "baseline-v1.0"
+    },
+    {
+      "id": "BUG-UX-009",
+      "category": "07-functional-and-ux-bugs",
+      "title": "離屏收合容器焦點隔離（inert）與非同步資源建立列表同步競態檢核",
+      "description": "檢核收合側欄或抽屜面板隱藏於畫面外時是否正確阻斷鍵盤 Tab 焦點進入（`inert` / `display: none`），並檢核建立新資源或對話後立即查詢列表是否發生短暫空資料同步競態與資源命名清理問題。",
+      "standards": [
+        "CGUAIR UX 品質基線",
+        "WCAG 2.1 Level A 基本操作性"
+      ],
+      "applies_to": [
+        "web",
+        "llm"
+      ],
+      "mode": "browser_safe",
+      "severity_default": "Medium",
+      "check_steps": [
+        "收合側邊欄或抽屜選單後以鍵盤 Tab 移動焦點，檢視 DevTools 無障礙樹／DOM 是否仍存在可聚焦的離屏元素（如僅以負值定位移出視窗而未設 `inert`）。",
+        "執行建立新資源操作（如新增對話或專案）並觀察 Network 與畫面列表狀態，確認未因後端寫入延遲導致緊接的 `GET` 列表回傳空陣列或畫面閃爍，同時確認自動命名邏輯已正確清理特殊字元。"
+      ],
+      "pass_criteria": "隱藏之離屏容器完整套用 `inert` 或 `display: none`/`visibility: hidden` 不進入焦點序；建立資源後前端樂觀更新與後端查詢保持一致，不回傳短暫空白列表。",
+      "remediation": "為收合面板同步套用 HTML `inert` 屬性與 `aria-hidden=\"true\"`；針對資源建立後的列表同步導入寫入後即時索引一致或前端狀態保留機制，並對自動目錄／資源名稱進行字元白名單清理。",
+      "added_date": "2026-12-17",
+      "source": "field-audit-platform-b"
+    }
+  ]
+}

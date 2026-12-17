@@ -1,1 +1,104 @@
-# CGU_VibeCheck
+# CGU_VibeCheck：上線前資安自檢與 BUG 檢核標準庫
+
+本專案為長庚大學人工智慧與資通安全實務（CGUAIR）建立可持續擴充、符合國際與台灣政府資安基準的「模組化資安與功能／UX BUG 檢查目錄」及團隊共用自動化稽核 SKILL（`cgu-vibecheck`）。
+
+---
+
+## 專案目錄結構
+
+```text
+CGU_VibeCheck/
+├── README.md                                              # 本文件：專案總覽與使用方式
+├── .agents/
+│   └── skills/
+│       └── cgu-vibecheck/                         # 團隊共用資安檢核 SKILL（專案層級隔離）
+│           ├── SKILL.md                                   # 路由與鐵則：模式 A 上線前自檢 / 模式 B 5 階段稽核
+│           ├── references/                                # 按需載入之安全規範與分級參考
+│           │   ├── roe-and-safety-rules.md                # 授權驗證、瀏覽器優先、共用容器白箱審查、去識別化
+│           │   ├── severity-and-moda-sla.md               # 五級嚴重度與 MODA 弱點處置期限（3/14/60 天）
+│           │   ├── checklist-extension-guide.md           # 目錄擴充 Schema 規範與驗證指引
+│           │   ├── audit-sop.md                           # 模式 B 五階段詳細步驟
+│           │   └── prelaunch/                             # 模式 A 分段自檢：0 掃描 → 1～4 段 V01–V12 → 5 判定
+│           ├── assets/
+│           │   └── audit-report-template.md               # 標準資安與 BUG 檢核報告範本
+│           └── scripts/                                   # Python 3 標準庫自動化工具（UTF-8）
+│               ├── prelaunch_scan.py                      # 上線前靜態掃描（金鑰/注入/RLS/CORS 等）
+│               ├── init_audit_report.py                   # 依模組篩選目錄並生成報告初稿
+│               └── validate_catalog.py                    # 驗證 catalog.json、schema.json 與分類文件
+└── checklist/                                             # 模組化資安與 BUG 檢查目錄（v1.4.0，共 79 項）
+    ├── README.md                                          # 目錄編碼規則、標準對照與擴充範例
+    ├── schema.json                                        # JSON Schema (Draft-07)
+    ├── catalog.json                                       # 機器可讀完整檢查項目（UTF-8 JSON）
+    └── categories/                                        # 七大分類繁體中文檢核與修復指引
+        ├── 01-recon-and-config.md                         # SEC-CFG：偵察、組態與傳輸安全（10 項）
+        ├── 02-auth-and-session.md                         # SEC-AUTH：身分鑑別與工作階段管理（12 項）
+        ├── 03-access-control-and-api.md                   # SEC-ACC：存取控制與 API 安全（10 項）
+        ├── 04-input-output-and-client.md                  # SEC-INP：輸入驗證、輸出編碼與前端防護（10 項）
+        ├── 05-supply-chain-and-infra.md                   # SEC-SUP：供應鏈、多租戶容器與稽核日誌（15 項）
+        ├── 06-ai-llm-security.md                          # SEC-LLM：AI / LLM 應用安全（13 項）
+        └── 07-functional-and-ux-bugs.md                   # BUG-UX：功能流程、Console/Network 與 RWD（9 項）
+```
+
+---
+
+## 安裝到你自己的專案
+
+把這兩個資料夾複製到**你的專案根目錄**（兩者都要，缺一不可）：
+
+```text
+你的專案/
+├── .agents/skills/cgu-vibecheck/   ← Codex 等 Agent 用這個路徑
+│   或 .claude/skills/cgu-vibecheck/ ← Claude Code 用這個路徑
+└── checklist/
+```
+
+接著對 AI 說「上線前幫我做資安自檢」，AI 會自動載入技能並進入模式 A。電腦需要 Python 3，不需要安裝其他套件。
+
+使用網頁版 ChatGPT／Claude（AI 不能執行腳本）時，請自己在終端機執行 `python .agents/skills/cgu-vibecheck/scripts/prelaunch_scan.py .`，再把輸出和 `references/prelaunch/` 裡的檔案依序貼給 AI，一次貼一段。
+
+> 稽核報告會輸出到 `reports/`，裡面可能有漏洞細節。本 repo 的 `.gitignore` 已排除這個資料夾；如果你的專案也會公開，記得在自己的 `.gitignore` 加上 `reports/`。
+
+---
+
+## 團隊如何使用 `cgu-vibecheck` SKILL
+
+1. **在專案內呼叫 AI Agent 執行稽核**：於本工作區中要求 AI 執行「資安檢查」、「上線前安全健檢」、「依照 OWASP / MODA 基準稽核專案」或「擴充資安檢查目錄」時，AI 會自動載入 [.agents/skills/cgu-vibecheck/SKILL.md](.agents/skills/cgu-vibecheck/SKILL.md) 依情境走模式 A（開發者上線前自檢，分段執行 V01–V12）或模式 B（5 階段稽核）。
+2. **嚴守授權安全邊界（ROE）**：
+   - 先確認目標授權範圍與測試窗口，**禁止未授權掃描、暴力破解或繞過 CAPTCHA**。
+   - 具備網頁介面之目標採**瀏覽器優先實測**，完成後才補做單次非侵入式 TLS／標頭觀察。
+   - 多租戶共用容器或 AI 程式碼沙盒採**白箱組態審查**（檢視 `Dockerfile` / `docker-compose.yml`），嚴禁在線上環境嘗試越權或容器逃逸。
+   - 所有報告與紀錄必須**去識別化**（真實密碼、金鑰與個人 URL Token 一律替換為 `<REDACTED>`）。
+3. **採納實戰回饋閉環**：每次稽核完成後，將具通用性的新風險模式沉澱回 `checklist/catalog.json` 與 `checklist/categories/*.md`，並執行 `validate_catalog.py` 確保結構與文件一致。
+
+---
+
+## 常用自動化腳本（Windows PowerShell 5.1）
+
+所有腳本僅依賴 Python 3 標準庫並強制使用 UTF-8 編碼讀寫，無需安裝額外套件：
+
+### 1. 驗證檢查目錄完整性 (`validate_catalog.py`)
+
+每次擴充 `checklist/catalog.json` 或分類文件後，執行以下指令確認 JSON 結構、Schema 欄位、Check ID 格式與對應 Markdown 文件皆通過驗證：
+
+```powershell
+python .agents/skills/cgu-vibecheck/scripts/validate_catalog.py
+```
+
+支援選填參數：
+- `--catalog <路徑>`：指定其他 `catalog.json` 檔案
+- `--schema <路徑>`：指定其他 `schema.json` 檔案
+- `--categories-dir <路徑>`：指定分類 `.md` 資料夾
+
+### 2. 初始化新專案報告初稿 (`init_audit_report.py`)
+
+依受測系統類型篩選對應檢查項並套用 [audit-report-template.md](.agents/skills/cgu-vibecheck/assets/audit-report-template.md) 生成報告草稿：
+
+```powershell
+python .agents/skills/cgu-vibecheck/scripts/init_audit_report.py `
+  --project "MyCampusApp" `
+  --modules "web,api,llm,sandbox,general,bug" `
+  --output "reports/2026-12-17-my-campus-app/audit_report.md"
+```
+
+- `--modules` 支援逗號分隔：`web`、`api`、`llm`、`sandbox`、`general`、`bug`（省略時預設載入 `all`）。
+- 腳本會自動將 `mode: "manual_authorized_only"` 項目列入第 6 節「待授權白箱／獨立測試環境人工複驗項目清單」，避免稽核人員在黑箱階段誤觸越界測試。
