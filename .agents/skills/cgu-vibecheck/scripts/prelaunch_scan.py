@@ -31,7 +31,7 @@ SECRET_RULES = [
     ("secret.github", "BLOCK", "SEC-SUP-007", r"gh[pousr]_[A-Za-z0-9]{36}", "GitHub Token"),
     ("secret.slack", "BLOCK", "SEC-SUP-007", r"xox[baprs]-[A-Za-z0-9-]{10,}", "Slack Token"),
     ("secret.stripe", "BLOCK", "SEC-SUP-007", r"[sr]k_live_[0-9A-Za-z]{20,}", "Stripe live key"),
-    ("secret.tunnel", "BLOCK", "SEC-SUP-007", r"(?i)\bauthtoken[\"']?\s*[:=\s]\s*[\"']?[0-9A-Za-z_]{30,}|[\"']TunnelSecret[\"']\s*:\s*[\"'][A-Za-z0-9+/=]{20,}", "ngrok authtoken／cloudflared tunnel 憑證，撤銷後改用環境變數"),
+    ("secret.tunnel", "BLOCK", "SEC-SUP-007", r"(?i)\bauthtoken[\"']?[\s:=]{1,10}[\"']?[0-9A-Za-z_]{30,}|[\"']TunnelSecret[\"']\s*:\s*[\"'][A-Za-z0-9+/=]{20,}", "ngrok authtoken／cloudflared tunnel 憑證，撤銷後改用環境變數"),
     ("secret.private-key", "BLOCK", "SEC-SUP-007", r"-----BEGIN [A-Z ]*PRIVATE KEY-----", "私鑰檔內容"),
     ("secret.service-role", "BLOCK", "SEC-SUP-007", r"(?i)service_role[_-]?key[\"']?\s*[:=]\s*[\"']?[A-Za-z0-9._-]{20,}", "Supabase service_role key 值寫進程式（只能放後端 Secret）"),
     ("secret.jwt-literal", "REVIEW", "SEC-SUP-007", r"eyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}", "硬編碼 JWT（anon key 可接受，其餘不行）"),
