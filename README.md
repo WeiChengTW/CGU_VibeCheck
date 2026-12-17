@@ -22,7 +22,7 @@ CGU_VibeCheck/
 │           ├── assets/
 │           │   └── audit-report-template.md               # 標準資安與 BUG 檢核報告範本
 │           └── scripts/                                   # Python 3 標準庫自動化工具（UTF-8）
-│               ├── prelaunch_scan.py                      # 上線前靜態掃描（金鑰/注入/RLS/CORS 等）
+│               ├── prelaunch_scan.py                      # 上線前靜態快篩（金鑰/通道 token/注入/RLS/CORS/fail-open/已追蹤的忽略檔與個資媒體檔等）
 │               ├── init_audit_report.py                   # 依模組篩選目錄並生成報告初稿
 │               └── validate_catalog.py                    # 驗證 catalog.json、schema.json 與分類文件
 └── checklist/                                             # 模組化資安與 BUG 檢查目錄（v1.4.0，共 79 項）

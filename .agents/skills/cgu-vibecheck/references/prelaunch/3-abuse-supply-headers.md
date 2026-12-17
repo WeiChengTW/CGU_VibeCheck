@@ -19,6 +19,8 @@
 - [ ] lockfile 有 commit；`npm audit`／`pip-audit` 沒有 High 以上的弱點；移除沒用到的套件；開啟 Dependabot。
 - [ ] GitHub Actions 釘選到 commit SHA；CI 的機密放在 Secrets，不寫進 workflow 檔（OpenSSF）。
 - [ ] 容器映像釘選 digest、用非 root 使用者執行（OpenSSF）。
+- [ ] **ML 模型與資料（`SEC-LLM-003`）**：`pickle.load`、`joblib.load`、`torch.load` 載入的檔案能執行任意程式碼，只能載入自己產生的檔案；`torch.load` 加上 `weights_only=True`，下載的模型優先用 safetensors。公開的資料集樣本、圖表與 checkpoint 要先確認資料集授權允許再散布。
+- [ ] **瀏覽器擴充功能（有 `manifest.json`）**：`permissions` 和 `host_permissions` 只要必要的（不要 `<all_urls>`、不要用不到的 `tabs`／`cookies`）；不從遠端載入程式碼；從遠端抓的資料（JSON、SQLite）來源要固定在自己控制的位置（最好釘選到特定 commit 或附雜湊比對），放進頁面時用 `textContent`，不用 `innerHTML`；content script 不把頁面資料或使用者的成績、課表送到第三方。
 - [ ] 對外提供下載的工具附 SHA256 校驗碼。實戰案例：受測平台 A 的 `.zip` 沒有附。
 
 ### V09 傳輸、標頭、CORS 與嵌入　`SEC-CFG-001～003`・`SEC-CFG-010`・`SEC-ACC-003`・`SEC-INP-007`・`SEC-INP-009`・`SEC-INP-010`
@@ -28,7 +30,8 @@
   foreach ($p in "/", "/login", "/api/<任一端點>", "/this-should-404") { "== $p"; curl.exe -s -o NUL -D - "https://<staging>$p" | Select-String "^(HTTP|content-security|strict-transport|x-frame|x-content-type|referrer-policy|permissions-policy|access-control|server|x-powered)" }
   ```
   通過標準：上述每個路徑都有 CSP（或 `frame-ancestors`）、`X-Content-Type-Options`、`Referrer-Policy`、`Permissions-Policy`，而且沒有重複的標頭。
-- [ ] CORS 只允許白名單來源；帶憑證的請求絕對不能用 `*`。
+- [ ] CORS 只允許白名單來源；帶憑證的請求絕對不能用 `*`。Flask 的 `CORS(app)` 等於全開；`CORS(app, supports_credentials=True)` 沒有指定 `origins` 時，會把任何請求的 Origin 原樣回傳並允許帶 Cookie。
+- [ ] **只綁 `127.0.0.1` 的本機服務不代表安全**：你用同一台電腦瀏覽的任何網頁，都能對 `http://127.0.0.1:<port>` 發請求；只要開了 CORS 又沒有驗證，那個網頁就能讀到回應（例如照片、log）或觸發動作。本機服務一樣要驗證（至少要一組隨機 token），CORS 只開給自己的前端。
 - [ ] CDN 自動注入的腳本（例如 Cloudflare Beacon）不能和自己的 CSP 衝突，Console 裡不應出現被 CSP 擋下的錯誤；外部腳本要加 SRI。
 - [ ] 外部內容放進 iframe 要加 `sandbox`（不給 `allow-same-origin`），`fetch` 失敗時**不能**退回沒有 sandbox 的 iframe；`postMessage` 要指定精確的 targetOrigin。
 

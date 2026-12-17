@@ -40,7 +40,7 @@ description: 校園開發專案資安檢查、弱點檢核、功能/UX BUG 排�
 
 | 段 | 讀這個檔 | 做什麼 | 完成條件 |
 | :--- | :--- | :--- | :--- |
-| 0 | `0-scan.md` | 執行 `prelaunch_scan.py`、`npm audit`／`pip-audit`、掃 Git 歷史、確認 Secret Scanning | BLOCK 已修正，或寫明誤判理由 |
+| 0 | `0-scan.md` | 先判斷專案類型（決定哪些項目判 N/A），再執行 `prelaunch_scan.py`、`npm audit`／`pip-audit`、掃 Git 歷史、確認 Secret Scanning | BLOCK 已修正，或寫明誤判理由 |
 | 1 | `1-secrets-authz-idor.md` | V01 金鑰、V02 伺服器端授權、V03 IDOR／RLS | 3 項都有實測證據（缺一項就是 No-Go） |
 | 2 | `2-injection-auth-exposure.md` | V04 注入與 XSS、V05 登入與 Session、V06 資訊暴露 | 3 項都有證據 |
 | 3 | `3-abuse-supply-headers.md` | V07 濫用與成本、V08 供應鏈、V09 標頭與 CORS | 3 項都有證據 |

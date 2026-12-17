@@ -32,6 +32,7 @@
   curl.exe -s -o NUL -w "%{http_code}`n" -b "session=<B_SESSION>" https://<staging>/api/items/<A_ID>
   curl.exe -s -o NUL -w "%{http_code}`n" -X DELETE -b "session=<B_SESSION>" https://<staging>/api/items/<A_ID>
   ```
+- [ ] **Bot 的群組／聊天室 ID 也是物件 ID**：前端（LIFF）傳來的 `group_id`、`chat_id`、`room_id`，後端要確認目前登入的使用者真的是那個群組的成員，才能讀寫裡面的資料。只驗證「這個人有登入」不夠。實戰案例：記帳 Bot 的 API 有驗 LINE 身分，卻直接用網址上的 `chat_id` 讀改刪，任何知道群組 ID 的人都能動整本帳。
 - [ ] 後端查詢都帶上擁有者條件（`WHERE owner_id = :current_user`），不能只用 ID 查。列表類 API 也不能列出別人的資料。
 - [ ] **Supabase**：每張 public 資料表都已啟用 RLS，而且沒有 `true` policy（公開唯讀表除外）：
   ```sql

@@ -23,6 +23,16 @@
 
 ## 0. 三步驟總覽
 
+先看原始碼判斷**專案類型**（可複選），寫進報告開頭。類型決定哪些項目要做、哪些直接判 `N/A`（N/A 也要寫一句理由）：
+
+| 類型 | 判斷依據 | 重點 | 通常 N/A |
+| :--- | :--- | :--- | :--- |
+| 網站／API | 有 Flask、Express、Next.js 等伺服器 | V01–V12 全部 | — |
+| Bot（LINE、Discord） | 有 webhook、LIFF | V02 webhook 簽章、V03 群組／聊天室 ID 的成員檢查、V06 聊天紀錄、V10 | 沒有 LLM 時 V10 |
+| 瀏覽器擴充功能 | 有 `manifest.json` | V08 擴充功能那一條、V04 DOM 注入、V01 | V05、V07、V09 的伺服器標頭 |
+| 本機工具／只綁 localhost 的服務 | 綁 `127.0.0.1`、桌面程式、CLI | V09 本機服務那一條、V12 通道與 fail-closed | V07、V09 的 HSTS／TLS |
+| ML／研究 repo | 訓練腳本、notebook、checkpoint | V01、V06 資料與授權、V08 模型載入那一條 | V02–V05、V07、V09 |
+
 1. **自動掃描**（約 5 分鐘）：`prelaunch_scan.py`，外加相依套件稽核（本檔第 1 節）。
 2. **12 項必查**（約 1–3 小時）：分 4 段，每段 3 項，**一次只讀一段、做完寫進報告再讀下一段**：
    - 段 1 `1-secrets-authz-idor.md`：V01 金鑰、V02 伺服器端授權、V03 IDOR／RLS
@@ -36,7 +46,8 @@
 ## 1. 自動掃描
 
 ```powershell
-# 1) 本技能內建掃描（只用標準庫）：金鑰、注入、XSS、RLS、CORS、Debug、JWT、TLS 驗證關閉、Agent 全權限
+# 1) 本技能內建掃描（只用標準庫）：金鑰（含 ngrok 通道 token）、注入、XSS、RLS、CORS、Debug、fail-open 預設密鑰、JWT、TLS 驗證關閉、Agent 全權限，
+#    以及「.gitignore 有列卻仍被追蹤的檔案」和 repo 裡的照片／影音／資料檔
 python .agents/skills/cgu-vibecheck/scripts/prelaunch_scan.py . --build-dir dist
 #    Next.js 用 --build-dir .next；先 build 再掃，才看得到打包後的 Bundle 與 .map
 #    exit code 1 = 有 BLOCK → No-Go；REVIEW 要逐條人工確認
