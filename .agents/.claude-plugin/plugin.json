@@ -1,0 +1,7 @@
+{
+  "name": "cgu-vibecheck",
+  "description": "Pre-launch security self-check for vibe coders: V01–V12 checks, a static scanner and a Go/No-Go verdict (OWASP, Taiwan MODA).",
+  "author": { "name": "WeiChengTW" },
+  "repository": "https://github.com/WeiChengTW/CGU_VibeCheck",
+  "keywords": ["security", "owasp", "vibe-coding", "checklist"]
+}

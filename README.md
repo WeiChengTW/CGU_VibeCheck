@@ -9,7 +9,9 @@
 ```text
 CGU_VibeCheck/
 ├── README.md                                              # 本文件：專案總覽與使用方式
+├── .claude-plugin/marketplace.json                         # Plugin 市集清單（Claude Code 與 Codex 共用）
 ├── .agents/
+│   ├── .claude-plugin/plugin.json                         # Plugin 設定（plugin 根目錄是 .agents/）
 │   └── skills/
 │       └── cgu-vibecheck/                         # 團隊共用資安檢核 SKILL（專案層級隔離）
 │           ├── SKILL.md                                   # 路由與鐵則：模式 A 上線前自檢 / 模式 B 5 階段稽核
@@ -45,9 +47,33 @@ CGU_VibeCheck/
 
 ## 安裝
 
-### 方式一：全域安裝（建議）
+### 方式一：Plugin 安裝（建議）
 
-裝一次就能在所有專案使用，之後 `git pull` 即可更新，也不會在你的專案多出檔案。先 clone 到固定位置，再把技能資料夾**連結**（不是複製）到 Agent 的全域技能目錄：
+一行指令就能在所有專案使用，不會在你的專案多出檔案。
+
+**Claude Code**（在對話框輸入；需 2.1.275 以上，舊版請用下面兩行的寫法）：
+
+```text
+/plugin install cgu-vibecheck --marketplace WeiChengTW/CGU_VibeCheck
+```
+
+```text
+/plugin marketplace add WeiChengTW/CGU_VibeCheck
+/plugin install cgu-vibecheck@cgu-vibecheck
+```
+
+**Codex**（在終端機執行）：
+
+```bash
+codex plugin marketplace add WeiChengTW/CGU_VibeCheck
+codex plugin add cgu-vibecheck@cgu-vibecheck
+```
+
+更新：Claude Code 執行 `claude plugin marketplace update cgu-vibecheck` 再 `claude plugin update cgu-vibecheck@cgu-vibecheck`；Codex 執行 `codex plugin marketplace upgrade cgu-vibecheck`。
+
+### 方式二：連結安裝（想自己改技能內容時用）
+
+先 clone 到固定位置，再把技能資料夾**連結**到 Agent 的全域技能目錄。你在 clone 裡改的內容會直接生效，`git pull` 即可更新：
 
 ```powershell
 # Windows PowerShell（junction 不需要系統管理員權限）
@@ -65,7 +91,7 @@ ln -s ~/CGU_VibeCheck/.agents/skills/cgu-vibecheck ~/.claude/skills/cgu-vibechec
 
 Codex 等 Agent 把上面的 `.claude/skills` 換成 `.agents/skills`。用連結的好處是更新時只要執行 `git -C ~/CGU_VibeCheck pull`。
 
-### 方式二：複製進單一專案
+### 方式三：複製進單一專案
 
 技能是一個獨立的資料夾（檢查目錄也在裡面），整個複製到你的專案即可。缺點是不會自動更新：
 

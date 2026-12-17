@@ -65,7 +65,8 @@ SKILL.md 只列出各階段的要點。執行時**一次只讀當下那個階段
 在 Windows PowerShell 5.1 環境下執行（請使用 `;` 或換行，不可使用 `&&`；讀寫中文檔明確指定 UTF-8）：
 
 ```powershell
-python .agents/skills/cgu-vibecheck/scripts/init_audit_report.py `
+# <SKILL_DIR> = SKILL.md 所在資料夾（複製安裝在 .agents/skills/cgu-vibecheck，plugin 安裝在 plugin 快取目錄）
+python <SKILL_DIR>/scripts/init_audit_report.py `
   --project "<專案名稱>" `
   --modules "web,api,llm,sandbox,general,bug" `
   --output "reports/YYYY-MM-DD-<project-slug>/audit_report.md"

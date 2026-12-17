@@ -1,0 +1,8 @@
+{
+  "name": "cgu-vibecheck",
+  "description": "CGU_VibeCheck: pre-launch security self-check skill",
+  "owner": { "name": "WeiChengTW" },
+  "plugins": [
+    { "name": "cgu-vibecheck", "source": "./.agents", "description": "Pre-launch security self-check skill for vibe coders" }
+  ]
+}

@@ -48,7 +48,8 @@
 ```powershell
 # 1) 本技能內建掃描（只用標準庫）：金鑰（含 ngrok 通道 token）、注入、XSS、RLS、CORS、Debug、fail-open 預設密鑰、JWT、TLS 驗證關閉、Agent 全權限，
 #    以及「.gitignore 有列卻仍被追蹤的檔案」和 repo 裡的照片／影音／資料檔
-python .agents/skills/cgu-vibecheck/scripts/prelaunch_scan.py . --build-dir dist
+#    <SKILL_DIR> = SKILL.md 所在資料夾（複製安裝在 .agents/skills/cgu-vibecheck，plugin 安裝在 plugin 快取目錄）
+python <SKILL_DIR>/scripts/prelaunch_scan.py . --build-dir dist
 #    Next.js 用 --build-dir .next；先 build 再掃，才看得到打包後的 Bundle 與 .map
 #    exit code 1 = 有 BLOCK → No-Go；REVIEW 要逐條人工確認
 
