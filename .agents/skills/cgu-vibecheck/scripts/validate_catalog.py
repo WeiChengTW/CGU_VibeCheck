@@ -52,9 +52,9 @@ ITEM_REQUIRED = {
 ITEM_ALLOWED = ITEM_REQUIRED | {"pass_criteria"}
 
 
-def find_project_root() -> Path:
-    """Resolve the repository/workspace root from this script's location."""
-    return Path(__file__).resolve().parents[4]
+def find_skill_root() -> Path:
+    """Resolve the skill root (the checklist lives inside it) from this script's location."""
+    return Path(__file__).resolve().parents[1]
 
 
 def load_json_utf8(path: Path, label: str, errors: List[str]) -> Any:
@@ -314,12 +314,12 @@ def main(argv: List[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         description="Validate CGUAIR checklist/catalog.json against schema.json and category docs."
     )
-    root = find_project_root()
+    root = find_skill_root()
     parser.add_argument(
         "--catalog",
         type=Path,
         default=root / "checklist" / "catalog.json",
-        help="Path to catalog.json (default: <project_root>/checklist/catalog.json)",
+        help="Path to catalog.json (default: <skill_root>/checklist/catalog.json)",
     )
     parser.add_argument(
         "--schema",

@@ -5,7 +5,7 @@ description: 校園開發專案資安檢查、弱點檢核、功能/UX BUG 排�
 
 # CGU_VibeCheck (`cgu-vibecheck`)
 
-長庚大學 CGUAIR 團隊的資安與功能／UX BUG 檢核 SOP，對齊 OWASP 與 MODA 基準。檢查目錄 `checklist/`（共 79 項）放在本技能實體資料夾往上三層的根目錄；全域安裝（連結）時找不到，就執行 `python scripts/validate_catalog.py`，第一行會印出 catalog 的絕對路徑。
+長庚大學 CGUAIR 團隊的資安與功能／UX BUG 檢核 SOP，對齊 OWASP 與 MODA 基準。檢查目錄 `checklist/`（共 79 項）就在本技能資料夾裡。
 
 ## 執行原則：分段做，不要一次讀完
 

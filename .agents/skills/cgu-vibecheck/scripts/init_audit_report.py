@@ -24,11 +24,6 @@ VALID_CATEGORY_IDS = {
 }
 
 
-def find_project_root() -> Path:
-    """Resolve the workspace/project root from this script's location."""
-    return Path(__file__).resolve().parents[4]
-
-
 def find_skill_root() -> Path:
     """Resolve the cgu-vibecheck skill root directory."""
     return Path(__file__).resolve().parents[1]
@@ -118,7 +113,6 @@ def main(argv: List[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         description="Generate an initial Markdown audit report from checklist/catalog.json."
     )
-    project_root = find_project_root()
     skill_root = find_skill_root()
 
     parser.add_argument("--project", required=True, help="Target project or system name")
@@ -131,8 +125,8 @@ def main(argv: List[str] | None = None) -> int:
     parser.add_argument(
         "--catalog",
         type=Path,
-        default=project_root / "checklist" / "catalog.json",
-        help="Path to catalog.json (default: <project_root>/checklist/catalog.json)",
+        default=skill_root / "checklist" / "catalog.json",
+        help="Path to catalog.json (default: <skill_root>/checklist/catalog.json)",
     )
     parser.add_argument(
         "--template",

@@ -62,5 +62,5 @@
 
 ## 5. 工具與設定隔離規範
 
-- 本團隊規範之 SKILL 與檢查目錄限定存放於專案工作區內（`.agents/skills/cgu-vibecheck/` 與 `checklist/`）。
+- 本團隊規範之 SKILL 與檢查目錄限定存放於專案工作區內（`.agents/skills/cgu-vibecheck/`，檢查目錄 `checklist/` 也在其中）。
 - 嚴禁修改個人全域設定目錄（`~/.claude/` 或全域 `~/.agents/`），確保不影響其他開發環境或既有設定。

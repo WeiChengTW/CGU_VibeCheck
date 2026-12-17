@@ -19,24 +19,26 @@ CGU_VibeCheck/
 │           │   ├── checklist-extension-guide.md           # 目錄擴充 Schema 規範與驗證指引
 │           │   ├── audit-sop.md                           # 模式 B 五階段詳細步驟
 │           │   └── prelaunch/                             # 模式 A 分段自檢：0 掃描 → 1～4 段 V01–V12 → 5 判定
+│           ├── checklist/                             # 模組化資安與 BUG 檢查目錄（v1.4.0，共 79 項）
+│           │   ├── README.md                          # 目錄編碼規則、標準對照與擴充範例
+│           │   ├── schema.json                        # JSON Schema (Draft-07)
+│           │   ├── catalog.json                       # 機器可讀完整檢查項目（UTF-8 JSON）
+│           │   └── categories/                        # 七大分類繁體中文檢核與修復指引
+│           │       ├── 01-recon-and-config.md         # SEC-CFG：偵察、組態與傳輸安全（10 項）
+│           │       ├── 02-auth-and-session.md         # SEC-AUTH：身分鑑別與工作階段管理（12 項）
+│           │       ├── 03-access-control-and-api.md   # SEC-ACC：存取控制與 API 安全（10 項）
+│           │       ├── 04-input-output-and-client.md  # SEC-INP：輸入驗證、輸出編碼與前端防護（10 項）
+│           │       ├── 05-supply-chain-and-infra.md   # SEC-SUP：供應鏈、多租戶容器與稽核日誌（15 項）
+│           │       ├── 06-ai-llm-security.md          # SEC-LLM：AI / LLM 應用安全（13 項）
+│           │       └── 07-functional-and-ux-bugs.md   # BUG-UX：功能流程、Console/Network 與 RWD（9 項）
 │           ├── assets/
 │           │   └── audit-report-template.md               # 標準資安與 BUG 檢核報告範本
 │           └── scripts/                                   # Python 3 標準庫自動化工具（UTF-8）
 │               ├── prelaunch_scan.py                      # 上線前靜態快篩（金鑰/通道 token/注入/RLS/CORS/fail-open/已追蹤的忽略檔與個資媒體檔等）
 │               ├── init_audit_report.py                   # 依模組篩選目錄並生成報告初稿
 │               └── validate_catalog.py                    # 驗證 catalog.json、schema.json 與分類文件
-└── checklist/                                             # 模組化資安與 BUG 檢查目錄（v1.4.0，共 79 項）
-    ├── README.md                                          # 目錄編碼規則、標準對照與擴充範例
-    ├── schema.json                                        # JSON Schema (Draft-07)
-    ├── catalog.json                                       # 機器可讀完整檢查項目（UTF-8 JSON）
-    └── categories/                                        # 七大分類繁體中文檢核與修復指引
-        ├── 01-recon-and-config.md                         # SEC-CFG：偵察、組態與傳輸安全（10 項）
-        ├── 02-auth-and-session.md                         # SEC-AUTH：身分鑑別與工作階段管理（12 項）
-        ├── 03-access-control-and-api.md                   # SEC-ACC：存取控制與 API 安全（10 項）
-        ├── 04-input-output-and-client.md                  # SEC-INP：輸入驗證、輸出編碼與前端防護（10 項）
-        ├── 05-supply-chain-and-infra.md                   # SEC-SUP：供應鏈、多租戶容器與稽核日誌（15 項）
-        ├── 06-ai-llm-security.md                          # SEC-LLM：AI / LLM 應用安全（13 項）
-        └── 07-functional-and-ux-bugs.md                   # BUG-UX：功能流程、Console/Network 與 RWD（9 項）
+└── checklist/
+    └── README.md                                          # 指向技能資料夾內的檢查目錄
 ```
 
 ---
@@ -61,17 +63,16 @@ mkdir -p ~/.claude/skills
 ln -s ~/CGU_VibeCheck/.agents/skills/cgu-vibecheck ~/.claude/skills/cgu-vibecheck
 ```
 
-Codex 等 Agent 把上面的 `.claude/skills` 換成 `.agents/skills`。一定要用連結，不能複製：腳本會沿著連結找回 clone 下來的 `checklist/`。更新時執行 `git -C ~/CGU_VibeCheck pull`。
+Codex 等 Agent 把上面的 `.claude/skills` 換成 `.agents/skills`。用連結的好處是更新時只要執行 `git -C ~/CGU_VibeCheck pull`。
 
 ### 方式二：複製進單一專案
 
-把這兩個資料夾複製到**你的專案根目錄**（兩者都要，缺一不可）。缺點是不會自動更新：
+技能是一個獨立的資料夾（檢查目錄也在裡面），整個複製到你的專案即可。缺點是不會自動更新：
 
 ```text
 你的專案/
-├── .agents/skills/cgu-vibecheck/   ← Codex 等 Agent 用這個路徑
-│   或 .claude/skills/cgu-vibecheck/ ← Claude Code 用這個路徑
-└── checklist/
+└── .agents/skills/cgu-vibecheck/   ← Codex 等 Agent 用這個路徑
+    或 .claude/skills/cgu-vibecheck/ ← Claude Code 用這個路徑
 ```
 
 接著對 AI 說「上線前幫我做資安自檢」，AI 會自動載入技能並進入模式 A。電腦需要 Python 3，不需要安裝其他套件。
@@ -90,7 +91,7 @@ Codex 等 Agent 把上面的 `.claude/skills` 換成 `.agents/skills`。一定�
    - 具備網頁介面之目標採**瀏覽器優先實測**，完成後才補做單次非侵入式 TLS／標頭觀察。
    - 多租戶共用容器或 AI 程式碼沙盒採**白箱組態審查**（檢視 `Dockerfile` / `docker-compose.yml`），嚴禁在線上環境嘗試越權或容器逃逸。
    - 所有報告與紀錄必須**去識別化**（真實密碼、金鑰與個人 URL Token 一律替換為 `<REDACTED>`）。
-3. **採納實戰回饋閉環**：每次稽核完成後，將具通用性的新風險模式沉澱回 `checklist/catalog.json` 與 `checklist/categories/*.md`，並執行 `validate_catalog.py` 確保結構與文件一致。
+3. **採納實戰回饋閉環**：每次稽核完成後，將具通用性的新風險模式沉澱回技能資料夾內的 `checklist/catalog.json` 與 `checklist/categories/*.md`，並執行 `validate_catalog.py` 確保結構與文件一致。
 
 ---
 
@@ -100,7 +101,7 @@ Codex 等 Agent 把上面的 `.claude/skills` 換成 `.agents/skills`。一定�
 
 ### 1. 驗證檢查目錄完整性 (`validate_catalog.py`)
 
-每次擴充 `checklist/catalog.json` 或分類文件後，執行以下指令確認 JSON 結構、Schema 欄位、Check ID 格式與對應 Markdown 文件皆通過驗證：
+每次擴充 `.agents/skills/cgu-vibecheck/checklist/catalog.json` 或分類文件後，執行以下指令確認 JSON 結構、Schema 欄位、Check ID 格式與對應 Markdown 文件皆通過驗證：
 
 ```powershell
 python .agents/skills/cgu-vibecheck/scripts/validate_catalog.py
