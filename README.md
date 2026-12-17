@@ -9,6 +9,7 @@
 ```text
 CGU_VibeCheck/
 ├── README.md                                              # 本文件：專案總覽與使用方式
+├── LICENSE                                                # MIT 授權
 ├── SECURITY.md                                            # 本專案的漏洞回報方式
 ├── CONTRIBUTING.md                                        # 新增檢查項目與掃描規則的規範
 ├── .github/workflows/ci.yml                               # 每次 push／PR 跑目錄驗證、self-test、自我掃描
@@ -114,7 +115,7 @@ Codex 等 Agent 把上面的 `.claude/skills` 換成 `.agents/skills`。用連�
 
 ## 團隊如何使用 `cgu-vibecheck` SKILL
 
-1. **在專案內呼叫 AI Agent 執行稽核**：於本工作區中要求 AI 執行「資安檢查」、「上線前安全健檢」、「依照 OWASP / MODA 基準稽核專案」或「擴充資安檢查目錄」時，AI 會自動載入 [.agents/skills/cgu-vibecheck/SKILL.md](.agents/skills/cgu-vibecheck/SKILL.md) 依情境走模式 A（開發者上線前自檢，分段執行 V01–V12，手機 App 與正式部署專案再加做 V13、V14）或模式 B（5 階段稽核）。
+1. **在專案內呼叫 AI Agent 執行稽核**：於本工作區中要求 AI 執行「資安檢查」、「上線前安全健檢」、「依照 OWASP / MODA 基準稽核專案」或「擴充資安檢查目錄」時，AI 會自動載入 [.agents/skills/cgu-vibecheck/SKILL.md](.agents/skills/cgu-vibecheck/SKILL.md) 依情境走模式 A（開發者上線前自檢，分段執行 V01–V12，有手機 App 再加做 V13；委託專案、自管主機或雲端部署**必做 V14，而且要在部署前完成**，說「部署前檢查」就會先跑這段）或模式 B（5 階段稽核）。
 2. **嚴守授權安全邊界（ROE）**：
    - 先確認目標授權範圍與測試窗口，**禁止未授權掃描、暴力破解或繞過 CAPTCHA**。
    - 具備網頁介面之目標採**瀏覽器優先實測**，完成後才補做單次非侵入式 TLS／標頭觀察。
@@ -154,3 +155,9 @@ python .agents/skills/cgu-vibecheck/scripts/init_audit_report.py `
 
 - `--modules` 支援逗號分隔：`web`、`api`、`llm`、`sandbox`、`general`、`bug`（省略時預設載入 `all`）。
 - 腳本會自動將 `mode: "manual_authorized_only"` 項目列入第 6 節「待授權白箱／獨立測試環境人工複驗項目清單」，避免稽核人員在黑箱階段誤觸越界測試。
+
+## 貢獻與授權
+
+- 想新增檢查項目或掃描規則：請看 [CONTRIBUTING.md](CONTRIBUTING.md)。每個 PR 都會由 CI 跑目錄驗證、掃描器 self-test 與自我掃描。
+- 發現本專案的漏洞：請照 [SECURITY.md](SECURITY.md) 私下回報，不要開公開 Issue。
+- 授權：[MIT](LICENSE)。
