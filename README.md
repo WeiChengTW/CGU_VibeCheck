@@ -41,9 +41,31 @@ CGU_VibeCheck/
 
 ---
 
-## 安裝到你自己的專案
+## 安裝
 
-把這兩個資料夾複製到**你的專案根目錄**（兩者都要，缺一不可）：
+### 方式一：全域安裝（建議）
+
+裝一次就能在所有專案使用，之後 `git pull` 即可更新，也不會在你的專案多出檔案。先 clone 到固定位置，再把技能資料夾**連結**（不是複製）到 Agent 的全域技能目錄：
+
+```powershell
+# Windows PowerShell（junction 不需要系統管理員權限）
+git clone https://github.com/WeiChengTW/CGU_VibeCheck.git $HOME\CGU_VibeCheck
+New-Item -ItemType Directory -Force $HOME\.claude\skills | Out-Null
+New-Item -ItemType Junction -Path $HOME\.claude\skills\cgu-vibecheck -Target $HOME\CGU_VibeCheck\.agents\skills\cgu-vibecheck
+```
+
+```bash
+# macOS / Linux
+git clone https://github.com/WeiChengTW/CGU_VibeCheck.git ~/CGU_VibeCheck
+mkdir -p ~/.claude/skills
+ln -s ~/CGU_VibeCheck/.agents/skills/cgu-vibecheck ~/.claude/skills/cgu-vibecheck
+```
+
+Codex 等 Agent 把上面的 `.claude/skills` 換成 `.agents/skills`。一定要用連結，不能複製：腳本會沿著連結找回 clone 下來的 `checklist/`。更新時執行 `git -C ~/CGU_VibeCheck pull`。
+
+### 方式二：複製進單一專案
+
+把這兩個資料夾複製到**你的專案根目錄**（兩者都要，缺一不可）。缺點是不會自動更新：
 
 ```text
 你的專案/
@@ -56,7 +78,7 @@ CGU_VibeCheck/
 
 使用網頁版 ChatGPT／Claude（AI 不能執行腳本）時，請自己在終端機執行 `python .agents/skills/cgu-vibecheck/scripts/prelaunch_scan.py .`，再把輸出和 `references/prelaunch/` 裡的檔案依序貼給 AI，一次貼一段。
 
-> 稽核報告會輸出到 `reports/`，裡面可能有漏洞細節。本 repo 的 `.gitignore` 已排除這個資料夾；如果你的專案也會公開，記得在自己的 `.gitignore` 加上 `reports/`。
+> 稽核報告會輸出到 `reports/`，裡面可能有漏洞細節。`init_audit_report.py` 建立報告資料夾時，會自動在裡面放一個內容為 `*` 的 `.gitignore`，所以就算你忘了改根目錄的 `.gitignore`，報告也不會被 commit。請不要刪掉這個檔案。
 
 ---
 

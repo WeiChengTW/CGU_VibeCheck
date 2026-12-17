@@ -30,7 +30,7 @@
 
 ## 2. 檢查範圍與基準對照表
 
-以下列出本次依模組篩選並載入的檢查項目清冊（共 {{TOTAL_CHECKS}} 項），執行時請逐項更新狀態為 `PASS`、`FAIL`、`PARTIAL`、`N/A` 或 `PENDING_AUTH`：
+以下列出本次依模組篩選並載入的檢查項目清冊（共 {{TOTAL_CHECKS}} 項），執行時請逐項更新狀態為 `PASS`、`FAIL`、`PARTIAL`、`N/A`、`PENDING_AUTH` 或 `UNVERIFIED`（PASS 須附 `檔案路徑:行號` 或指令輸出）：
 
 {{CHECKLIST_TABLE}}
 

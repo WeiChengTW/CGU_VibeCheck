@@ -1,6 +1,6 @@
 # 段 4：LLM、Agent、上線衛生（V10–V12）
 
-每一項都要在報告寫下：**怎麼驗、看到什麼（證據）、PASS 或 FAIL**。以下的 `<staging>` 一律代換成你自己的測試網址。
+每一項都要在報告寫下：**怎麼驗、看到什麼（證據）、PASS／FAIL／N/A／UNVERIFIED**。**標 PASS 一定要附出處**：實際讀過的 `檔案路徑:行號`，或指令與輸出摘要；沒讀到相關程式碼、沒跑過驗證，就只能標 `UNVERIFIED`，不可以標 PASS。以下的 `<staging>` 一律代換成你自己的測試網址。
 
 ### V10 LLM 功能　`SEC-LLM-001`・`002`・`005`・`007`・`009`・`013`
 - [ ] **致命三要素（Simon Willison 的 lethal trifecta，`SEC-LLM-013`）**：如果同一個 Agent 同時具備 ①能讀私人資料 ②會讀到不受信任的內容（網頁、上傳檔、Email）③能把資料送出去（發 HTTP、寄信、產生外部連結或圖片 URL），就一定要拿掉其中一項，最容易拿掉的是 ③。
@@ -25,4 +25,4 @@
 
 ---
 
-**本段完成條件**：三項都已在報告寫下證據與 PASS／FAIL／N/A。完成後才讀 `5-verdict-and-sources.md`。
+**本段完成條件**：三項都已在報告寫下證據與 PASS／FAIL／N/A／UNVERIFIED。完成後才讀 `5-verdict-and-sources.md`。

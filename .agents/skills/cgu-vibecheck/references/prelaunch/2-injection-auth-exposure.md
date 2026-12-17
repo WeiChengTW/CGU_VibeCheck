@@ -1,6 +1,6 @@
 # 段 2：注入、登入、資訊暴露（V04–V06）
 
-每一項都要在報告寫下：**怎麼驗、看到什麼（證據）、PASS 或 FAIL**。以下的 `<staging>` 一律代換成你自己的測試網址。
+每一項都要在報告寫下：**怎麼驗、看到什麼（證據）、PASS／FAIL／N/A／UNVERIFIED**。**標 PASS 一定要附出處**：實際讀過的 `檔案路徑:行號`，或指令與輸出摘要；沒讀到相關程式碼、沒跑過驗證，就只能標 `UNVERIFIED`，不可以標 PASS。以下的 `<staging>` 一律代換成你自己的測試網址。
 
 ### V04 注入與 XSS　`SEC-INP-003`・`SEC-INP-001`・`SEC-INP-005`・`SEC-ACC-005`
 - [ ] SQL／NoSQL 全部使用參數化查詢或 ORM。不可以用 f-string、`+` 或 `${}` 把輸入拼進 SQL。
@@ -30,4 +30,4 @@
 
 ---
 
-**本段完成條件**：三項都已在報告寫下證據與 PASS／FAIL／N/A。完成後才讀 `3-abuse-supply-headers.md`。
+**本段完成條件**：三項都已在報告寫下證據與 PASS／FAIL／N/A／UNVERIFIED。完成後才讀 `3-abuse-supply-headers.md`。

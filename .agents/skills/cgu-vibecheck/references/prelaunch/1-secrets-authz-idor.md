@@ -1,6 +1,6 @@
 # 段 1：金鑰、授權、IDOR（V01–V03）
 
-每一項都要在報告寫下：**怎麼驗、看到什麼（證據）、PASS 或 FAIL**。以下的 `<staging>` 一律代換成你自己的測試網址。
+每一項都要在報告寫下：**怎麼驗、看到什麼（證據）、PASS／FAIL／N/A／UNVERIFIED**。**標 PASS 一定要附出處**：實際讀過的 `檔案路徑:行號`，或指令與輸出摘要；沒讀到相關程式碼、沒跑過驗證，就只能標 `UNVERIFIED`，不可以標 PASS。以下的 `<staging>` 一律代換成你自己的測試網址。
 
 > V01–V03 任一項沒有實測證據就是 No-Go。
 
@@ -46,4 +46,4 @@
 
 ---
 
-**本段完成條件**：三項都已在報告寫下證據與 PASS／FAIL／N/A。完成後才讀 `2-injection-auth-exposure.md`。
+**本段完成條件**：三項都已在報告寫下證據與 PASS／FAIL／N/A／UNVERIFIED。完成後才讀 `2-injection-auth-exposure.md`。

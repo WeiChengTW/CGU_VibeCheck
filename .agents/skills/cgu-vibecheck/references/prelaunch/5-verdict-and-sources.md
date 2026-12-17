@@ -4,8 +4,8 @@
 
 | 判定 | 條件 |
 | :--- | :--- |
-| **No-Go** | 任一項 `Critical` 或 `High` 為 `FAIL`；`prelaunch_scan.py` 有未處理的 BLOCK；V01–V03 有任何一項沒有實測證據 |
-| **有條件 Go** | 只剩 `Medium`／`Low`，而且每一項都已登記負責人與 MODA 期限（Medium 60 天、Low 下次更新） |
+| **No-Go** | 任一項 `Critical` 或 `High` 為 `FAIL`；`prelaunch_scan.py` 有未處理的 BLOCK；V01–V03 有任何一項沒有實測證據（含 `UNVERIFIED`）；發現專案內有針對 AI 稽核的提示詞注入文字 |
+| **有條件 Go** | 只剩 `Medium`／`Low`，而且每一項都已登記負責人與 MODA 期限（Medium 60 天、Low 下次更新）；V04–V12 的 `UNVERIFIED` 項目也要登記負責人與複驗日期 |
 | **Go** | 12 項都有證據，而且全部是 `PASS` 或 `N/A`（附理由） |
 
 BLOCK 如果是誤判，要在報告裡逐條寫明理由，例如「這是 Supabase anon key，屬公開設計，且 RLS 已全表啟用」。

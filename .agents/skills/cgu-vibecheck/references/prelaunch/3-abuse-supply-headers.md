@@ -1,6 +1,6 @@
 # 段 3：濫用、供應鏈、標頭（V07–V09）
 
-每一項都要在報告寫下：**怎麼驗、看到什麼（證據）、PASS 或 FAIL**。以下的 `<staging>` 一律代換成你自己的測試網址。
+每一項都要在報告寫下：**怎麼驗、看到什麼（證據）、PASS／FAIL／N/A／UNVERIFIED**。**標 PASS 一定要附出處**：實際讀過的 `檔案路徑:行號`，或指令與輸出摘要；沒讀到相關程式碼、沒跑過驗證，就只能標 `UNVERIFIED`，不可以標 PASS。以下的 `<staging>` 一律代換成你自己的測試網址。
 
 ### V07 濫用與成本上限（Denial of Wallet）　`SEC-ACC-004`・`SEC-AUTH-008`・`SEC-LLM-010`
 - [ ] 登入、註冊、寄信、LLM 呼叫、檔案上傳都有伺服器端的速率限制，超過時回 `429`，最好再加上 `Retry-After` 標頭。在 staging 實測：
@@ -34,4 +34,4 @@
 
 ---
 
-**本段完成條件**：三項都已在報告寫下證據與 PASS／FAIL／N/A。完成後才讀 `4-llm-agent-hygiene.md`。
+**本段完成條件**：三項都已在報告寫下證據與 PASS／FAIL／N/A／UNVERIFIED。完成後才讀 `4-llm-agent-hygiene.md`。

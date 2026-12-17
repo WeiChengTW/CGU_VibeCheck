@@ -190,6 +190,10 @@ def main(argv: List[str] | None = None) -> int:
 
     try:
         output_path.parent.mkdir(parents=True, exist_ok=True)
+        # reports hold vuln details: self-ignore the folder so a forgotten root .gitignore can't publish it
+        ignore = output_path.parent / ".gitignore"
+        if not ignore.exists():
+            ignore.write_text("*\n", encoding="utf-8")
         output_path.write_text(rendered, encoding="utf-8")
     except OSError as exc:
         print(f"[ERROR] Failed to write output report ({output_path}): {exc}", file=sys.stderr)

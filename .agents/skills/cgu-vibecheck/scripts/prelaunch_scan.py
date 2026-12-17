@@ -80,7 +80,8 @@ DOC_SUFFIXES = {".md", ".txt", ".rst"}  # docs: only secret rules, code patterns
 
 def list_files(root: Path) -> list[Path]:
     try:
-        out = subprocess.run(["git", "ls-files", "-co", "--exclude-standard", "-z"], cwd=root,
+        # -c overrides the scanned repo's own config: an untrusted core.fsmonitor would otherwise run a command
+        out = subprocess.run(["git", "-c", "core.fsmonitor=false", "ls-files", "-co", "--exclude-standard", "-z"], cwd=root,
                              capture_output=True, check=True).stdout.decode("utf-8", "replace")
         return [root / p for p in out.split("\0") if p]
     except (OSError, subprocess.CalledProcessError):
@@ -98,9 +99,14 @@ def walk(root: Path, skip: set[str]) -> list[Path]:
 PLACEHOLDER = re.compile(r"(?i)x{4,}|your|example|placeholder|dummy|replace|changeme|<|\.\.\.|\*{4,}")
 
 
+SECRET_RES = [re.compile(r[3]) for r in SECRET_RULES]
+
+
 def mask(rule_id: str, line: str, m: re.Match) -> str:
     if rule_id.startswith("secret."):  # drop everything after the match: multi-part secrets (PEM in JSON) must not leak
         line = line[:m.start()] + m.group(0)[:4] + "...<REDACTED>"
+    for rx in SECRET_RES:  # any rule's snippet: a secret elsewhere on the line must not leak
+        line = rx.sub("<REDACTED>", line)
     line = line.strip()
     return line[:160] + ("…" if len(line) > 160 else "")
 
@@ -151,7 +157,7 @@ def run(root: Path, build_dirs: list[str]) -> int:
         print(f"[{level}] {cid} {rid} {loc}\n    {hint}" + (f"\n    > {snippet}" if snippet else ""))
     blocks = sum(h[0] == "BLOCK" for h in hits)
     print(f"\n掃描 {len(files)} 個檔案：BLOCK {blocks}、REVIEW {len(hits) - blocks}。"
-          + ("有 BLOCK → No-Go，修正或在報告中逐條說明誤判理由。" if blocks else "無 BLOCK；REVIEW 仍須逐條人工確認。"))
+          + ("有 BLOCK → No-Go，修正或在報告中逐條說明誤判理由。" if blocks else "無 BLOCK；這只是 regex 快篩，不代表沒有漏洞，REVIEW 仍須逐條人工確認。"))
     return 1 if blocks else 0
 
 
@@ -166,6 +172,7 @@ def self_test() -> int:
                     'model = YOLO("best.pt")\nTOKEN = "ghp_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"\n',
         "grant.sql": "grant select on public.t to service_role;\n",
         "dev.json": '{"privateKeyPem": "-----BEGIN PRIVATE KEY-----\\nMC4CAQAwBQYDK2VwTOPSECRETBODY\\n-----END PRIVATE KEY-----"}\n',
+        "d.py": 'cur.execute(f"SELECT {x}", key="sk-ZZZZZZZZZZZZZZZZZZZZZZZZ")\n',
         ".env": "X=1\n",
         ".env.example": "X=\n",
     }
@@ -184,6 +191,7 @@ def self_test() -> int:
         assert ("secret.private-key", "dev.json") in got and all("TOPSECRETBODY" not in h[4] for h in hits), "PEM body leaked"
         assert not any(h[2] == "inj.shell" and h[3].startswith("b.js") for h in hits), "re.exec( must not match"
         assert all("abcdefghij" not in h[4] for h in hits), "secret not masked"
+        assert all("ZZZZZZZZ" not in h[4] for h in hits), "secret leaked via non-secret rule snippet"
         print("self-test OK")
         return 0
 
