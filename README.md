@@ -9,6 +9,9 @@
 ```text
 CGU_VibeCheck/
 ├── README.md                                              # 本文件：專案總覽與使用方式
+├── SECURITY.md                                            # 本專案的漏洞回報方式
+├── CONTRIBUTING.md                                        # 新增檢查項目與掃描規則的規範
+├── .github/workflows/ci.yml                               # 每次 push／PR 跑目錄驗證、self-test、自我掃描
 ├── .claude-plugin/marketplace.json                         # Plugin 市集清單（Claude Code 與 Codex 共用）
 ├── .agents/
 │   ├── .claude-plugin/plugin.json                         # Plugin 設定（plugin 根目錄是 .agents/）
@@ -20,7 +23,7 @@ CGU_VibeCheck/
 │           │   ├── severity-and-moda-sla.md               # 五級嚴重度與 MODA 弱點處置期限（3/14/60 天）
 │           │   ├── checklist-extension-guide.md           # 目錄擴充 Schema 規範與驗證指引
 │           │   ├── audit-sop.md                           # 模式 B 五階段詳細步驟
-│           │   └── prelaunch/                             # 模式 A 分段自檢：0 掃描 → 1～4 段 V01–V12 → 5 判定
+│           │   └── prelaunch/                             # 模式 A 分段自檢：0 掃描 → 1～4 段 V01–V12 → 4a 手機 App V13（有 App 才做）→ 4b 正式部署 V14（部署前必做）→ 5 判定
 │           ├── checklist/                             # 模組化資安與 BUG 檢查目錄（v1.4.0，共 79 項）
 │           │   ├── README.md                          # 目錄編碼規則、標準對照與擴充範例
 │           │   ├── schema.json                        # JSON Schema (Draft-07)
@@ -111,7 +114,7 @@ Codex 等 Agent 把上面的 `.claude/skills` 換成 `.agents/skills`。用連�
 
 ## 團隊如何使用 `cgu-vibecheck` SKILL
 
-1. **在專案內呼叫 AI Agent 執行稽核**：於本工作區中要求 AI 執行「資安檢查」、「上線前安全健檢」、「依照 OWASP / MODA 基準稽核專案」或「擴充資安檢查目錄」時，AI 會自動載入 [.agents/skills/cgu-vibecheck/SKILL.md](.agents/skills/cgu-vibecheck/SKILL.md) 依情境走模式 A（開發者上線前自檢，分段執行 V01–V12）或模式 B（5 階段稽核）。
+1. **在專案內呼叫 AI Agent 執行稽核**：於本工作區中要求 AI 執行「資安檢查」、「上線前安全健檢」、「依照 OWASP / MODA 基準稽核專案」或「擴充資安檢查目錄」時，AI 會自動載入 [.agents/skills/cgu-vibecheck/SKILL.md](.agents/skills/cgu-vibecheck/SKILL.md) 依情境走模式 A（開發者上線前自檢，分段執行 V01–V12，手機 App 與正式部署專案再加做 V13、V14）或模式 B（5 階段稽核）。
 2. **嚴守授權安全邊界（ROE）**：
    - 先確認目標授權範圍與測試窗口，**禁止未授權掃描、暴力破解或繞過 CAPTCHA**。
    - 具備網頁介面之目標採**瀏覽器優先實測**，完成後才補做單次非侵入式 TLS／標頭觀察。

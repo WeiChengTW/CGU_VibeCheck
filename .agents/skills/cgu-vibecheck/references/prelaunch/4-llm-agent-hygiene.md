@@ -15,6 +15,7 @@
 - [ ] 提供給使用者的 Agent 預設是**需要人工核准**的模式，不是「完全存取」；介面上的隔離宣稱要和實際架構一致。實戰案例：受測平台 B 預設完全存取，又宣稱「環境本身就是隔離的」，被判為 FAIL。
 - [ ] **開發和正式環境的 DB 要分開（`SEC-SUP-015`）**，你自己開發時用的 AI Agent（Cursor、Claude Code 等）也拿不到正式環境的憑證（Replit 事件）。
 - [ ] 正式環境資料有備份，而且**實際還原演練過一次**。
+- [ ] **資料庫與快取不直接對外**：MySQL、PostgreSQL、MongoDB、Redis 的連接埠不開放到網際網路（雲端防火牆／安全群組只允許應用伺服器）；不用空密碼或預設密碼；應用程式連 DB 的帳號只給需要的權限，不用 `root`／`postgres`。
 - [ ] 容器以非 root 執行，不使用 `--privileged`，不掛載 `docker.sock`，設 `cap_drop: ALL`、`no-new-privileges`，並限制對外連線（Egress）。
 
 ### V12 上線衛生　`SEC-CFG-005`・`SEC-CFG-006`・`SEC-CFG-008`・`SEC-SUP-005`・`BUG-UX-*`
@@ -24,8 +25,9 @@
 - [ ] Debug 模式關閉；Swagger、`/docs`、`/admin`、測試端點、種子帳號（`admin/admin123`）全部移除或加上權限保護。
 - [ ] 沒有目錄瀏覽；沒有預設頁或範例頁。
 - [ ] 登入、權限變更、管理操作都有稽核紀錄，而且紀錄裡的機敏資訊已遮罩。
+- [ ] **有人能回報漏洞，你也知道出事時要做什麼**：repo 放 `SECURITY.md`（網站可放 `/.well-known/security.txt`）寫明回報管道。事先寫好外洩時的步驟：撤銷並輪替金鑰、強制所有人登出或重設密碼、從 log 查被存取的範圍；涉及個資時，依個資法第 12 條通知當事人。
 - [ ] Console 沒有錯誤；手機版 375×812 不破版；收合的側欄設 `inert`（`BUG-UX-001`、`005`、`009`，細節見 `checklist/categories/07-functional-and-ux-bugs.md`）。
 
 ---
 
-**本段完成條件**：三項都已在報告寫下證據與 PASS／FAIL／N/A／UNVERIFIED。完成後才讀 `5-verdict-and-sources.md`。
+**本段完成條件**：三項都已在報告寫下證據與 PASS／FAIL／N/A／UNVERIFIED。完成後，讀 `4a-mobile-app.md`（有 App 才做）和 `4b-infra-ops.md`（正式部署必做），不適用的整段判 N/A 並附理由，再讀 `5-verdict-and-sources.md`。

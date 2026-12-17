@@ -4,9 +4,9 @@
 
 | 判定 | 條件 |
 | :--- | :--- |
-| **No-Go** | 任一項 `Critical` 或 `High` 為 `FAIL`；`prelaunch_scan.py` 有未處理的 BLOCK；V01–V03 有任何一項沒有實測證據（含 `UNVERIFIED`）；發現專案內有針對 AI 稽核的提示詞注入文字 |
-| **有條件 Go** | 只剩 `Medium`／`Low`，而且每一項都已登記負責人與 MODA 期限（Medium 60 天、Low 下次更新）；V04–V12 的 `UNVERIFIED` 項目也要登記負責人與複驗日期 |
-| **Go** | 12 項都有證據，而且全部是 `PASS` 或 `N/A`（附理由） |
+| **No-Go** | 任一項 `Critical` 或 `High` 為 `FAIL`；`prelaunch_scan.py` 有未處理的 BLOCK；V01–V03 有任何一項沒有實測證據（含 `UNVERIFIED`）；正式部署的專案 V14 有任何一條 `FAIL` 或沒有實測證據；發現專案內有針對 AI 稽核的提示詞注入文字 |
+| **有條件 Go** | 只剩 `Medium`／`Low`，而且每一項都已登記負責人與 MODA 期限（Medium 60 天、Low 下次更新）；V04–V14 的 `UNVERIFIED` 項目也要登記負責人與複驗日期 |
+| **Go** | 12 項必查，加上適用的 V13、V14，都有證據，而且全部是 `PASS` 或 `N/A`（附理由） |
 
 BLOCK 如果是誤判，要在報告裡逐條寫明理由，例如「這是 Supabase anon key，屬公開設計，且 RLS 已全表啟用」。
 
@@ -52,6 +52,9 @@ BLOCK 如果是誤判，要在報告裡逐條寫明理由，例如「這是 Supa
 | [Supabase Production Checklist](https://supabase.com/docs/guides/deployment/going-into-prod) | RLS、Security Advisor、Auth Rate Limit、CAPTCHA、PITR 備份 | V03、V05、V11 |
 | [Firebase Security Checklist](https://firebase.google.com/support/guides/security-checklist)（Google） | production mode、Rules 單元測試、App Check、限制 API Key、預算上限、環境分離 | V03、V07、V11 |
 | [Fingerprint Vibe Coding Checklist](https://fingerprint.com/blog/vibe-coding-security-checklist/) | 上傳檔處理、後端驗證、每個路由都要授權、Log 不含 PII | V02、V04、V06 |
+| [FallibleInc Security Checklist](https://github.com/FallibleInc/security-guide-for-developers/blob/master/security-checklist.md)、[Awesome Application Security Checklist](https://github.com/MahdiMashrur/Awesome-Application-Security-Checklist) | 重設密碼 token、OTP 不回傳、變更 Email 通知原信箱、EXIF、CSV Injection、DB 不對外與預設密碼、漏洞回報管道與外洩應變 | V04、V05、V11、V12、V13、V14 |
+| [OWASP MASVS](https://mas.owasp.org/MASVS/)／[Mobile Top 10:2024](https://owasp.org/www-project-mobile-top-10/) | App 內不放機密、安全儲存、明文連線、Release 設定、權限、Deep link 與 WebView | V13 |
+| [CIS Benchmarks](https://www.cisecurity.org/cis-benchmarks)、資通安全責任等級分級辦法 | SSH 強化、最小開放埠、雲端帳號 MFA 與最小權限、日誌與告警、弱點掃描 | V14 |
 | [Wiz](https://www.wiz.io/academy/ai-security/vibe-coding-security)／[Aikido](https://www.aikido.dev/blog/ciso-vibe-coding-security-checklist) | CI 掃描與 SBOM、Secret Manager、AI 產出預設不可信、驗證與加密不交給 AI | V01、V05、V08 |
 | [Martin Fowler：The VibeSec Reckoning](https://martinfowler.com/articles/vibesec-reckoning.html) | 安全規則 context file、pre-commit 阻擋、紅隊 prompt、拒絕公開儲存空間 | V01、§2 |
 | [Simon Willison：The Lethal Trifecta](https://simonwillison.net/2025/Jun/16/the-lethal-trifecta/) | Agent 三要素不可同時具備 | V10 |

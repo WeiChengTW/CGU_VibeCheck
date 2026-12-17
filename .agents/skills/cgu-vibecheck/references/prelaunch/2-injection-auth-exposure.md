@@ -9,6 +9,8 @@
 - [ ] **第三方平台給的字串也屬於使用者輸入**：LINE／Discord 顯示名稱、群組名稱、OAuth 頭像 URL，任何人都能改成 HTML。放進 LIFF 或網頁的 `innerHTML` 前一定要跳脫。實戰案例：一個 LIFF 前端把使用者自訂名稱和成員顯示名稱直接放進 `innerHTML`，形成 stored XSS。
 - [ ] 輸入在**後端**驗證型別、長度和格式。前端驗證只是使用者體驗，不算防護。
 - [ ] 上傳檔案：用白名單限制類型、限制大小、存在 web root 以外的位置、用亂數重新命名、不信任使用者給的檔名（Fingerprint）。
+- [ ] 使用者上傳的照片在儲存或公開前移除 EXIF（GPS 座標、拍攝裝置），例如用 Pillow 重新存檔。
+- [ ] **匯出 CSV／Excel**：開頭是 `=`、`+`、`-`、`@` 的儲存格前面加 `'`，否則 Excel 打開時會被當成公式執行（CSV Injection）。
 - [ ] 伺服器替使用者抓外部 URL 時（預覽、匯入、Agent 工具），要擋掉內網位址與 `169.254.169.254`（SSRF）。
 
 ### V05 登入與 Session　`SEC-AUTH-*`
@@ -20,6 +22,8 @@
 - [ ] 憑證不放在 URL 的路徑或 query 裡。如果非放不可（Capability URL），登入頁要設 `Referrer-Policy: no-referrer`，而且**登入前不能顯示姓名、學號**。實戰案例：個人連結在登入前就顯示學生真實姓名。
 - [ ] `return_to`／`redirect` 參數只接受同源白名單（Open Redirect，`SEC-INP-008`）；登入表單一律用 `method="post"`。實戰案例：HTML fallback 寫成 `method="get"`。
 - [ ] 登出時後端要真的撤銷 Session，長效 Cookie 也要一起清除。
+- [ ] **忘記密碼／驗證碼流程**：重設連結的 token 用安全亂數產生、設有效期限、用過即失效；重設密碼後撤銷這個帳號的所有 Session。產生或重送 OTP 的 API 回應裡**不能帶驗證碼本身**。
+- [ ] 變更 Email、手機、密碼這類帳號關鍵資料時，要先重新驗證身分（輸入舊密碼或 OTP），並通知**原本**的 Email 或手機。
 - [ ] 登入、註冊、忘記密碼都有速率限制，必要時加上 CAPTCHA（Supabase）；開啟 email 列舉防護（Firebase）；管理員帳號啟用 MFA。
 
 ### V06 資訊過度暴露與錯誤處理　`SEC-ACC-006`・`SEC-INP-004`・`SEC-CFG-004`・`SEC-AUTH-010`

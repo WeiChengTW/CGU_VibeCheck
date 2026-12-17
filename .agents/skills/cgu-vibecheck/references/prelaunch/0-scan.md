@@ -32,6 +32,8 @@
 | 瀏覽器擴充功能 | 有 `manifest.json` | V08 擴充功能那一條、V04 DOM 注入、V01 | V05、V07、V09 的伺服器標頭 |
 | 本機工具／只綁 localhost 的服務 | 綁 `127.0.0.1`、桌面程式、CLI | V09 本機服務那一條、V12 通道與 fail-closed | V07、V09 的 HSTS／TLS |
 | ML／研究 repo | 訓練腳本、notebook、checkpoint | V01、V06 資料與授權、V08 模型載入那一條 | V02–V05、V07、V09 |
+| 手機 App | `AndroidManifest.xml`、`Info.plist`、`pubspec.yaml`、Expo `app.json` | 加做 V13（`4a-mobile-app.md`）；後端照網站／API 做 | — |
+| 正式部署／委託專案 | 學校或機關委託、自管主機或 VPS、雲端帳號、Terraform 等 IaC | **必做** V14（`4b-infra-ops.md`），而且要在部署前完成；不確定會不會正式部署就當成要做 | 只用 Vercel、Supabase 這類全代管平台時 V14 判 N/A |
 
 1. **自動掃描**（約 5 分鐘）：`prelaunch_scan.py`，外加相依套件稽核（本檔第 1 節）。
 2. **12 項必查**（約 1–3 小時）：分 4 段，每段 3 項，**一次只讀一段、做完寫進報告再讀下一段**：
@@ -39,6 +41,8 @@
    - 段 2 `2-injection-auth-exposure.md`：V04 注入與 XSS、V05 登入與 Session、V06 資訊暴露
    - 段 3 `3-abuse-supply-headers.md`：V07 濫用與成本、V08 供應鏈、V09 標頭與 CORS
    - 段 4 `4-llm-agent-hygiene.md`：V10 LLM、V11 Agent 與部署環境、V12 上線衛生
+   - 段 4a `4a-mobile-app.md`：V13 手機 App（有 App 才做，否則 N/A）
+   - 段 4b `4b-infra-ops.md`：V14 正式部署與基礎設施（**正式部署必做，部署前完成**；只用全代管平台才 N/A）
 3. **Go/No-Go 判定**：讀 `5-verdict-and-sources.md`，寫進報告第 1 節。
 
 ---

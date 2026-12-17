@@ -1,6 +1,6 @@
 {
   "name": "cgu-vibecheck",
-  "description": "Pre-launch security self-check for vibe coders: V01–V12 checks, a static scanner and a Go/No-Go verdict (OWASP, Taiwan MODA).",
+  "description": "Pre-launch security self-check for vibe coders: V01–V12 checks (plus optional mobile-app and infrastructure sections), a static scanner and a Go/No-Go verdict (OWASP, Taiwan MODA).",
   "author": { "name": "WeiChengTW" },
   "license": "MIT",
   "repository": "https://github.com/WeiChengTW/CGU_VibeCheck",

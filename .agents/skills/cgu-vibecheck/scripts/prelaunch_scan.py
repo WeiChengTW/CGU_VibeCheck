@@ -59,7 +59,7 @@ CODE_RULES = SECRET_RULES + [
      "CORS 全開，改為來源白名單（帶憑證時絕不可 *；flask-cors 帶憑證會反射任意 Origin；只綁 localhost 也一樣會被你瀏覽的網頁讀取）"),
     ("cfg.debug", "BLOCK", "SEC-CFG-008", r"^\s*DEBUG\s*=\s*True\b|\.run\([^)]*debug\s*=\s*True|productionSourceMap\s*:\s*true", "生產環境 Debug / Source Map"),
     ("cfg.default-cred", "BLOCK", "SEC-CFG-008", r"(?i)[\"'](?:admin123|password123|changeme|p@ssw0rd|12345678)[\"']", "預設/弱密碼字面值"),
-    ("tls.verify-off", "BLOCK", "SEC-CFG-001", r"\bverify\s*=\s*False|rejectUnauthorized\s*:\s*false|NODE_TLS_REJECT_UNAUTHORIZED\s*=\s*[\"']?0", "關閉 TLS 憑證驗證"),
+    ("tls.verify-off", "BLOCK", "SEC-CFG-001", r"\bverify\s*=\s*False|rejectUnauthorized\s*:\s*false|NODE_TLS_REJECT_UNAUTHORIZED\s*=\s*[\"']?0|badCertificateCallback\s*=\s*\([^)]*\)\s*=>\s*true", "關閉 TLS 憑證驗證"),
     ("auth.jwt-unverified", "BLOCK", "SEC-AUTH-009",
      r"verify_signature[\"']?\s*:\s*False|algorithms\s*=\s*\[\s*[\"']none|[\"']alg[\"']\s*:\s*[\"']none|\bjwt\.decode\(\s*[^,)]+\)",
      "JWT 未驗簽或允許 alg=none（JS 的 jwt.decode 不驗簽，請用 jwt.verify）"),
@@ -68,6 +68,12 @@ CODE_RULES = SECRET_RULES + [
     ("cfg.fail-open-secret", "REVIEW", "SEC-CFG-008",
      r"(?:\.get|getenv)\(\s*[\"'][A-Z0-9_]*(?:SECRET|PASSWORD|PASSWD|TOKEN|KEY)[\"']\s*,\s*[\"'][^\"']+[\"']|process\.env\.[A-Z0-9_]*(?:SECRET|PASSWORD|TOKEN|KEY)\s*(?:\|\||\?\?)\s*[\"'`][^\"'`]+",
      "機密缺少時退回固定預設值（fail-open），應改為缺少就啟動失敗"),
+    ("mobile.cleartext", "REVIEW", "SEC-CFG-001", r"usesCleartextTraffic\s*=\s*[\"']true|NSAllowsArbitraryLoads\b|\bhandler\.proceed\(\)",
+     "App 允許明文 HTTP 或忽略憑證錯誤（V13）：只走 HTTPS，WebView 的 onReceivedSslError 不可 proceed()"),
+    ("mobile.release", "REVIEW", "SEC-CFG-008", r"android:(?:debuggable|allowBackup)\s*=\s*[\"']true",
+     "Release 版不可 debuggable；allowBackup 要關閉或排除 Token 與個資（V13）"),
+    ("infra.public", "REVIEW", "SEC-SUP-008", r"[\"']0\.0\.0\.0/0[\"']|\bacl\s*=\s*[\"']public-read",
+     "對全網開放的防火牆規則或公開儲存桶：確認只用在 80/443 或真正公開的靜態檔（V14）"),
     ("auth.weak-hash", "REVIEW", "SEC-AUTH-012", r"hashlib\.(?:md5|sha1)\(|createHash\(\s*[\"'](?:md5|sha1)[\"']", "若用於密碼雜湊須改 bcrypt/argon2"),
     ("auth.token-storage", "REVIEW", "SEC-AUTH-004", r"(?i)localStorage\.setItem\(\s*[\"'][^\"']*(?:token|jwt|secret|session|key)", "Token 存 localStorage，XSS 可直接竊取"),
     ("llm.agent-full-access", "REVIEW", "SEC-LLM-012",
@@ -171,6 +177,8 @@ def run(root: Path, build_dirs: list[str]) -> int:
         rel = f.relative_to(root).as_posix()
         if ENV_FILE.search(rel) and not ENV_OK.search(rel):
             hits.append(("BLOCK", "SEC-SUP-007", "git.env-tracked", rel, "", ".env 檔未被 .gitignore 排除（已進版本庫或將被加入）"))
+        if rel.endswith((".tfstate", ".tfstate.backup")):
+            hits.append(("BLOCK", "SEC-SUP-007", "git.tfstate", rel, "", "Terraform state 內含明文機密，不可進版本庫，改用加密的遠端 backend（V14）"))
     for b in build_dirs:
         bdir = (root / b)
         if not bdir.is_dir():
@@ -206,6 +214,10 @@ def self_test() -> int:
         "e.py": 'app.secret_key = os.environ.get("K") or env.get("WEB_SECRET_KEY", "dev-only")\nCORS(app, supports_credentials=True)\n',
         "ngrok.yml": 'version: "2"\nauthtoken: 2abcDEFghiJKLmnoPQRstuVWXyz0123456789\n',
         "clean.js": "el.innerHTML = '';\nmodel.eval();\nclass D { exec(sql, params) {\nconst b = 'xAKIAABCDEFGHIJKLMNOPQRx';\nos.getenv(\"TOKEN_TTL\", \"3600\");\n",
+        "AndroidManifest.xml": '<application android:debuggable="true" android:usesCleartextTraffic="true">\n',
+        "main.tf": 'cidr_blocks = ["0.0.0.0/0"]\n',
+        "net.dart": "client.badCertificateCallback = (cert, host, port) => true;\n",
+        "clean.tf": 'cidr_blocks = ["10.0.0.0/16"]\nacl = "private"\n',
         ".env": "X=1\n",
         ".env.example": "X=\n",
     }
@@ -219,9 +231,10 @@ def self_test() -> int:
                      ("tls.verify-off", "a.py"), ("env.public-secret", "b.js"), ("xss.raw-html", "b.js"),
                      ("auth.token-storage", "b.js"), ("auth.jwt-unverified", "b.js"), ("rls.true-policy", "c.sql"),
                      ("rls.disabled", "c.sql"), ("cfg.fail-open-secret", "e.py"), ("cors.wildcard", "e.py"),
-                     ("secret.tunnel", "ngrok.yml")]:
+                     ("secret.tunnel", "ngrok.yml"), ("mobile.cleartext", "AndroidManifest.xml"),
+                     ("mobile.release", "AndroidManifest.xml"), ("infra.public", "main.tf"), ("tls.verify-off", "net.dart")]:
             assert want in got, f"missed {want}"
-        assert not any(f in ("clean.py", "clean.js", "grant.sql") for _, f in got), f"false positive: {got}"
+        assert not any(f in ("clean.py", "clean.js", "clean.tf", "grant.sql") for _, f in got), f"false positive: {got}"
         assert ("secret.private-key", "dev.json") in got and all("TOPSECRETBODY" not in h[4] for h in hits), "PEM body leaked"
         assert not any(h[2] == "inj.shell" and h[3].startswith("b.js") for h in hits), "re.exec( must not match"
         assert all("abcdefghij" not in h[4] for h in hits), "secret not masked"

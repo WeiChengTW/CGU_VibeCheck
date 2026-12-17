@@ -45,11 +45,14 @@ description: 校園開發專案資安檢查、弱點檢核、功能/UX BUG 排�
 | 2 | `2-injection-auth-exposure.md` | V04 注入與 XSS、V05 登入與 Session、V06 資訊暴露 | 3 項都有證據 |
 | 3 | `3-abuse-supply-headers.md` | V07 濫用與成本、V08 供應鏈、V09 標頭與 CORS | 3 項都有證據 |
 | 4 | `4-llm-agent-hygiene.md` | V10 LLM、V11 Agent 與部署環境、V12 上線衛生（沒有 LLM 的專案，V10 判 N/A） | 3 項都有證據 |
+| 4a | `4a-mobile-app.md` | V13 手機 App。只有專案裡有 Android／iOS／Flutter／React Native 時才做，否則判 N/A | 有證據或 N/A 理由 |
+| 4b | `4b-infra-ops.md` | V14 正式部署與基礎設施。委託專案、自管主機、雲端帳號或 IaC 時**必做**，而且**部署前**就要做完；只用全代管平台才判 N/A | 每條都有實測證據（缺就是 No-Go） |
 | 5 | `5-verdict-and-sources.md` | 判定 Go／有條件 Go／No-Go，寫進報告第 1 節 | 判定有附理由 |
 
 報告用 `scripts/init_audit_report.py` 產生，存到 `reports/YYYY-MM-DD-<slug>-prelaunch/audit_report.md`（用法見 `references/audit-sop.md` 第 2.3 節）。
 
 **模式 A 的特別規則**：
+- 使用者說「要部署了」「部署前檢查」時，先跑段 0 和段 4b，不用等其他段做完。
 - 系統是你自己的，所以 `manual_authorized_only` 項目**必須**在 local／staging 用測試帳號實測，例如雙帳號 IDOR、Rate Limit、無害的 Prompt Injection。**不可**用 `PENDING_AUTH` 帶過。
 - 只有必須在正式環境才能確認的項目，可以列為待複驗。
 
