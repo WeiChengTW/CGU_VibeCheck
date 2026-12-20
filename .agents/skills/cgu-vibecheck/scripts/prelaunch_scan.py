@@ -78,6 +78,15 @@ CODE_RULES = SECRET_RULES + [
     ("auth.token-storage", "REVIEW", "SEC-AUTH-004", r"(?i)localStorage\.setItem\(\s*[\"'][^\"']*(?:token|jwt|secret|session|key)", "Token 存 localStorage，XSS 可直接竊取"),
     ("llm.agent-full-access", "REVIEW", "SEC-LLM-012",
      r"(?i)dangerously-skip-permissions|danger-full-access|bypassPermissions|approval_policy\s*=\s*[\"']never|--yolo\b", "AI Agent 預設免確認執行"),
+    ("electron.insecure-webprefs", "BLOCK", "SEC-LLM-012",
+     r"nodeIntegration\s*:\s*true|contextIsolation\s*:\s*false|webSecurity\s*:\s*false|sandbox\s*:\s*false|allowRunningInsecureContent\s*:\s*true",
+     "Electron webPreferences 不安全：渲染器應 contextIsolation:true、nodeIntegration:false、sandbox:true、webSecurity 不可關"),
+    ("electron.cdp-passthrough", "REVIEW", "SEC-LLM-013",
+     r"\.debugger\.(?:attach|sendCommand)\b|--remote-debugging-port|\bRuntime\.evaluate\b",
+     "直接驅動 CDP（debugger.sendCommand / remote-debugging）等於可在頁面執行任意 JS：確認有白名單且 token 不經命令列外洩"),
+    ("agent.computer-use", "REVIEW", "SEC-LLM-006",
+     r"(?i)spawn\(\s*[\"']?powershell|SendKeys|System\.Windows\.Forms|\brobotjs\b|@nut-tree|xdotool|pyautogui|launch_start_app|AppUserModel",
+     "電腦操作（computer use）會繞過 Agent 沙箱：確認可開啟的程式有黑名單、Enter/送出需逐次確認、同回合不與不可信內容來源並存"),
 ]
 
 SKIP_DIRS = {".git", "node_modules", "vendor", "third_party", ".venv", "venv", "__pycache__", "dist", "build", ".next", "out", "coverage", ".playwright-cli"}

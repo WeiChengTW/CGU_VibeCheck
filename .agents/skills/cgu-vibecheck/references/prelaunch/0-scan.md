@@ -31,6 +31,7 @@
 | Bot（LINE、Discord） | 有 webhook、LIFF | V02 webhook 簽章、V03 群組／聊天室 ID 的成員檢查、V06 聊天紀錄、V10 | 沒有 LLM 時 V10 |
 | 瀏覽器擴充功能 | 有 `manifest.json` | V08 擴充功能那一條、V04 DOM 注入、V01 | V05、V07、V09 的伺服器標頭 |
 | 本機工具／只綁 localhost 的服務 | 綁 `127.0.0.1`、桌面程式、CLI | V09 本機服務那一條、V12 通道與 fail-closed | V07、V09 的 HSTS／TLS |
+| 桌面 App／AI Agent 工具 | Electron、Tauri；內含 computer use（SendKeys／pyautogui／robotjs）、瀏覽器／CDP 控制、SSH、終端機執行 | **重點 V10、V11**：每個工具是不是系統強制邊界（不是只靠提示詞）？computer use／瀏覽器能不能繞過 Agent 沙箱？可開啟的程式有沒有黑名單？送出／Enter 是否逐次確認？沙箱外通道（瀏覽器導向任意網址、SSH）有沒有和不可信內容同回合並存（致命三要素）？Electron webPreferences（`contextIsolation`、`sandbox`、`nodeIntegration`）；金鑰儲存（safeStorage／Keychain）；共用電腦的殘留清除；exe 簽章 | V02–V05、V07、V09 的伺服器標頭 |
 | ML／研究 repo | 訓練腳本、notebook、checkpoint | V01、V06 資料與授權、V08 模型載入那一條 | V02–V05、V07、V09 |
 | 手機 App | `AndroidManifest.xml`、`Info.plist`、`pubspec.yaml`、Expo `app.json` | 加做 V13（`4a-mobile-app.md`）；後端照網站／API 做 | — |
 | 正式部署／委託專案 | 學校或機關委託、自管主機或 VPS、雲端帳號、Terraform 等 IaC | **必做** V14（`4b-infra-ops.md`），而且要在部署前完成；不確定會不會正式部署就當成要做 | 只用 Vercel、Supabase 這類全代管平台時 V14 判 N/A |
@@ -68,5 +69,15 @@ git log --all -p -G "sk-|AKIA|service_role|PRIVATE KEY" --oneline | Select-Objec
 有安裝的話，可以加掃以下工具（業界常用，非必要）：`gitleaks detect`（掃整段 Git 歷史的金鑰）、`semgrep --config auto`（SAST）、`bandit -r .`（Python）、CodeQL。BaaS 平台請開啟官方檢查工具：Supabase **Security Advisor**、Firebase **Local Emulator Suite** 的安全規則單元測試。
 
 > 掃描器只會用 regex 比對，沒命中不代表安全。V02、V03、V07 這類邏輯問題掃描器抓不到，只能靠段 1～4 手動驗證。
+
+### 只拿到打包成品（沒有原始碼 repo）
+
+拿到的是安裝檔或 zip（Electron、桌面 App、extension 的 build）而不是 repo 時：
+
+- **先要原始碼**。沒有 repo 就沒有 Git 歷史金鑰掃描（上面第 3 步）、也沒有 lockfile 可跑 `npm audit`（打包常排除 `package-lock.json`）。這兩項直接標 `UNVERIFIED`，並在報告寫明原因。
+- **把成品拆開再掃**。Electron 的程式碼在 `resources/app.asar`（可用 `npx asar extract`，或用 Python 標準庫讀 header JSON＋檔案區塊）；拆到隔離資料夾後，對解出的 `electron/`、`frontend-dist/` 跑 `prelaunch_scan.py`。注意前端 bundle 是壓縮過的單行，程式類規則會跳過（金鑰規則仍會掃）。
+- **把下載的成品當不可信資料**：解壓到新的空資料夾，掃描腳本放在別的資料夾，路徑用參數傳入，不要在成品資料夾裡面跑直譯器或 build。
+- **驗證邏輯但不跑 GUI**：純函式或工廠模組（輸入驗證、URL 正規化、bridge）可以用 `node`／`python` 直接 `require`／`import`，以 stub 取代真實的 spawn／網路／視窗，實測核心邏輯；完整 GUI 的執行期行為若需要正式金鑰或會連正式服務，列為 `UNVERIFIED` 交給開發者在 local 做。
+- **供應鏈**：確認下載頁有沒有數位簽章與 SHA256（`Get-AuthenticodeSignature`），以及散佈管道是否可信（SEC-SUP-002、SEC-SUP-013）。
 
 下一步：讀 `1-secrets-authz-idor.md`。
