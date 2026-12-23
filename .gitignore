@@ -6,3 +6,4 @@ reports/
 !.env.example
 __pycache__/
 _kitt-test/
+.impeccable/
