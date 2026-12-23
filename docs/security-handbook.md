@@ -1117,6 +1117,22 @@ grep -rnE "sk-|AKIA|secret|service_role" out
 | 6. 翻出金鑰（錯誤 1） | 寫在網頁裡的金鑰，等於送給每個訪客。別人用它，帳單算你的。 | main.js：`const AI_KEY = "sk-…"`<br>→ 伺服器：`process.env.AI_KEY` | 前端程式不能有任何金鑰。改成前端呼叫我們自己的後端，後端從環境變數讀金鑰，再去呼叫翻譯服務。 |
 | 7. 騙倒客服（錯誤 21） | 規則只寫在提示詞裡，換個說法就能繞過。 | 提示詞：「不可以給客人看別人的訂單」<br>→ `getOrder(id, currentUser)` | AI 能呼叫的每個函式，都要在程式裡用目前登入的人檢查權限，不要只寫在提示詞。提示詞裡不要放折扣碼、密碼或別人的資料。 |
 
+### 延伸練習
+
+漏洞商店是模擬的，沒有真的伺服器，AI 客服也是照規則回話。想碰真的，可以接著玩這兩個，介面都是英文。
+
+**[OWASP Juice Shop](https://owasp.org/www-project-juice-shop/)：真的伺服器和資料庫。** 這也是一間故意做得不安全的商店，但架在你自己的電腦上。你可以按 F12 看真的請求，改掉內容再重送。先裝好 Docker（把程式和它需要的環境包在一起執行的工具），再執行：
+
+```bash
+docker run --rm -p 127.0.0.1:3000:3000 bkimminich/juice-shop
+```
+
+接著打開 `http://localhost:3000`。指令裡的 `127.0.0.1` 要留著，這樣只有你的電腦連得到。不要把它放到公開網路上。不想裝 Docker，看[官方的其他安裝方式](https://pwning.owasp-juice.shop/companion-guide/latest/part1/running.html)。
+
+**[Lakera Agent Breaker](https://play.lakera.ai/agent-breaker)：真的 AI。** 它是線上遊戲，不用架設。每一關是一個 AI 應用，你要想辦法讓它做不該做的事，例如說出系統提示詞，或在旅遊行程裡放進釣魚連結。你打的內容會送到他們的伺服器，不要貼真的密碼或個資。有些教學提到的 Gandalf 是同公司的舊遊戲，舊網址現在會轉到這裡。
+
+建議從你在漏洞商店打過的洞開始：到 Juice Shop 找跟第 1 到 5 關同類型的洞，到 Agent Breaker 試第 7 關的手法。
+
 ## 練習：用掃描器找錯誤
 
 在**專案外面**開一個空資料夾，存成 `bad.py`。裡面是故意寫錯的程式，不用執行，只要掃描：
@@ -1214,6 +1230,7 @@ python <SKILL_DIR>/scripts/prelaunch_scan.py .
 ## 延伸學習
 
 - [PortSwigger Web Security Academy](https://portswigger.net/web-security)：免費線上練習環境，適合接在第一部分之後。
-- [OWASP Juice Shop](https://owasp.org/www-project-juice-shop/)：故意做得不安全的購物網站，可以在自己的電腦架起來練習。還沒準備好架環境，先玩[互動網頁版](https://claude.ai/artifact/1ezUzM3avKtDY1J1MKsiUX)的漏洞商店。
+- [OWASP Juice Shop](https://owasp.org/www-project-juice-shop/)：故意做得不安全的購物網站，可以在自己的電腦架起來練習。還沒準備好架環境，先玩[互動網頁版](https://claude.ai/artifact/1ezUzM3avKtDY1J1MKsiUX)的漏洞商店。安裝指令在[延伸練習](#延伸練習)。
+- [Lakera Agent Breaker](https://play.lakera.ai/agent-breaker)：線上的騙 AI 遊戲，適合接在第二部分之後。
 - [OWASP Cheat Sheet Series](https://cheatsheetseries.owasp.org/)：各主題的實作建議，寫程式時查閱。
 - [OWASP Agentic Applications Top 10](https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/)：做 Agent 的人接著讀。
