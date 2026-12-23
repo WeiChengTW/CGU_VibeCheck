@@ -20,6 +20,7 @@ delegated: 單一靜態 HTML 檔（`docs/security-handbook.html`），不用建�
 
 ## Capabilities and Constraints
 - 網頁版共 31 課（第 0–30 課），對應檢查清單 V01–V14；最初由 `docs/security-handbook.md` 改寫，之後直接改 HTML，兩份不會自動同步。
+- 「漏洞商店」（`#shop`）是綜合練習：7 關都對應既有課程，假後端寫在同一個檔案裡，防護開關切換有洞與正確的寫法。
 - 每一課都要有例子和互動示範；專有名詞第一次出現時要解釋。
 - 所有示範只在使用者的瀏覽器裡執行，不連到真實目標。
 - 介面使用繁體中文。

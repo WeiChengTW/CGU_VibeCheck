@@ -2,6 +2,23 @@
 
 本專案為長庚大學人工智慧與資通安全實務（CGUAIR）建立可持續擴充、符合國際與台灣政府資安基準的「模組化資安與功能／UX BUG 檢查目錄」及團隊共用自動化稽核 SKILL（`cgu-vibecheck`）。
 
+- **想學資安**：從下面的[資安互動手冊](#資安互動手冊)開始，不用安裝。
+- **想檢查自己的專案**：看[安裝](#安裝)，再對 AI 說「上線前幫我做資安自檢」。
+
+---
+
+## 資安互動手冊
+
+給用 AI 寫程式、沒有資安背景的同學。**[線上版直接打開](https://claude.ai/artifact/1ezUzM3avKtDY1J1MKsiUX)**，或用瀏覽器開啟 clone 下來的 [docs/security-handbook.html](docs/security-handbook.html)。
+
+- **31 課**：常見資安錯誤、AI 開發常見錯誤、正式部署與手機 App。課程有可以操作的示範，看得到攻擊怎麼發生、怎麼擋。
+- **漏洞商店**：一間故意留了 7 個洞的模擬購物網站。你扮演攻擊者 Bob 找出漏洞，再打開防護，用同一招重打一次。每關都有提示、正確寫法，以及可以直接跟 AI 說的修正要求。
+- **隨查隨用**：名詞小抄、上線前速查、出事了怎麼辦，還有對應本專案 V01–V14 檢查項目的對照表。
+
+漏洞商店的伺服器是在你的瀏覽器裡模擬的，不會連到任何真實網站。學到的手法只能用來檢查自己的專案，或你有取得授權的系統。
+
+只想看文字，可以讀 [Markdown 版](docs/security-handbook.md)。它沒有互動示範和漏洞商店，更新也可能比網頁版慢。
+
 ---
 
 ## 專案目錄結構
@@ -12,6 +29,8 @@ CGU_VibeCheck/
 ├── LICENSE                                                # MIT 授權
 ├── SECURITY.md                                            # 本專案的漏洞回報方式
 ├── CONTRIBUTING.md                                        # 新增檢查項目與掃描規則的規範
+├── PRODUCT.md                                             # 互動手冊的讀者、目標與內容原則
+├── DESIGN.md                                              # 互動手冊的視覺規範
 ├── .github/workflows/ci.yml                               # 每次 push／PR 跑目錄驗證、self-test、自我掃描
 ├── .claude-plugin/marketplace.json                         # Plugin 市集清單（Claude Code 與 Codex 共用）
 ├── .agents/
@@ -44,8 +63,8 @@ CGU_VibeCheck/
 │               ├── init_audit_report.py                   # 依模組篩選目錄並生成報告初稿
 │               └── validate_catalog.py                    # 驗證 catalog.json、schema.json 與分類文件
 ├── docs/
-│   ├── security-handbook.html                             # 互動網頁版（直接用瀏覽器開）
-│   └── security-handbook.md                               # 資安教學手冊：常見資安、AI 開發、部署與手機 App 錯誤
+│   ├── security-handbook.html                             # 資安互動手冊：31 課與漏洞商店（直接用瀏覽器開）
+│   └── security-handbook.md                               # 手冊的純文字版
 └── checklist/
     └── README.md                                          # 指向技能資料夾內的檢查目錄
 ```
