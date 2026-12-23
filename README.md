@@ -43,6 +43,9 @@ CGU_VibeCheck/
 │               ├── prelaunch_scan.py                      # 上線前靜態快篩（金鑰/通道 token/注入/RLS/CORS/fail-open/已追蹤的忽略檔與個資媒體檔等）
 │               ├── init_audit_report.py                   # 依模組篩選目錄並生成報告初稿
 │               └── validate_catalog.py                    # 驗證 catalog.json、schema.json 與分類文件
+├── docs/
+│   ├── security-handbook.html                             # 互動網頁版（直接用瀏覽器開）
+│   └── security-handbook.md                               # 資安教學手冊：常見資安、AI 開發、部署與手機 App 錯誤
 └── checklist/
     └── README.md                                          # 指向技能資料夾內的檢查目錄
 ```

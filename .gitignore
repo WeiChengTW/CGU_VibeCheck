@@ -5,3 +5,5 @@ reports/
 .env.*
 !.env.example
 __pycache__/
+_kitt-test/
+.impeccable/
