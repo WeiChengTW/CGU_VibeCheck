@@ -1105,6 +1105,8 @@ grep -rnE "sk-|AKIA|secret|service_role" out
 
 [互動網頁版](https://claude.ai/artifact/1ezUzM3avKtDY1J1MKsiUX)裡有一間故意留了 7 個洞的模擬商店。你扮演攻擊者 Bob 找出漏洞，再打開防護，用同一招重打一次。伺服器是在瀏覽器裡模擬的，不會連到任何真實網站。
 
+卡關了，或想對答案，可以看[7 關解答影片](https://youtu.be/QJOY9rzHdUg)（YouTube，約 5 分鐘）。影片會直接演出答案，建議先自己打一遍。
+
 這裡整理每一關的問題和修法。最後一欄可以直接貼給 AI，再把名詞換成你專案裡的。
 
 | 關卡 | 問題 | 有洞的寫法 → 正確的寫法 | 可以這樣跟 AI 說 |
